@@ -56,7 +56,7 @@
       </div>
 
       <div class="hidden md:flex flex-1 max-w-md">
-        <input id="searchInput" type="text" placeholder="Пошук аніме за назвою або жанром..."
+        <input id="searchInput" type="text" placeholder="Пошук за назвою або жанром..."
           oninput="renderCatalog()"
           class="w-full bg-zinc-900/90 border border-zinc-800 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-rose-500 transition" />
       </div>
@@ -76,16 +76,16 @@
         <button onclick="openProfileModal()"
           class="flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl px-2.5 py-1.5 transition">
           <img id="headerAvatar" src="" alt="Avatar" class="w-7 h-7 rounded-lg object-cover hidden" />
-          <div id="headerAvatarPlaceholder" class="w-7 h-7 rounded-lg bg-rose-600/20 text-rose-400 flex items-center justify-center text-xs font-bold">
-            А
+          <div id="headerAvatarPlaceholder" class="w-7 h-7 rounded-lg bg-zinc-800 text-zinc-400 flex items-center justify-center text-xs font-bold">
+            •
           </div>
-          <span id="headerNickname" class="text-sm font-medium hidden sm:inline">Адмін 1</span>
+          <span id="headerNickname" class="text-sm font-medium hidden sm:inline">Гість</span>
         </button>
       </div>
     </div>
 
     <div class="px-4 pb-3 md:hidden">
-      <input id="searchInputMobile" type="text" placeholder="Пошук аніме..."
+      <input id="searchInputMobile" type="text" placeholder="Пошук..."
         oninput="document.getElementById('searchInput').value = this.value; renderCatalog()"
         class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-rose-500" />
     </div>
@@ -191,7 +191,7 @@
           <div class="bg-zinc-900/60 border border-zinc-800 p-4 rounded-xl">
             <div class="flex items-center gap-2 mb-2">
               <img id="noteAvatar" src="" alt="" class="w-6 h-6 rounded-md object-cover hidden" />
-              <span id="noteNickname" class="text-xs font-semibold text-zinc-300">Нотатка</span>
+              <span id="noteNickname" class="text-xs font-semibold text-zinc-300">Гість</span>
             </div>
             <textarea id="detailNote" rows="2" placeholder="Нотатка..."
               oninput="updateAnimeMeta()"
@@ -225,7 +225,7 @@
           <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
             <input id="epTitleInput" type="text" placeholder="Назва (напр. Серія 1)"
               class="md:col-span-3 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
-            <input id="epDubInput" type="text" placeholder="Озвучка (напр. Укр / Ютуб)"
+            <input id="epDubInput" type="text" placeholder="Озвучка"
               class="md:col-span-3 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
             <input id="epUrlInput" type="text" placeholder="Посилання або iframe..."
               class="md:col-span-4 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
@@ -242,7 +242,6 @@
     </section>
   </main>
 
-  <!-- ВХІД: НІКНЕЙМ АБО ПОШТА + ПАРОЛЬ -->
   <div id="loginModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-sm p-6">
       <div class="flex items-center justify-between mb-3">
@@ -263,7 +262,6 @@
     </div>
   </div>
 
-  <!-- АНІМЕ -->
   <div id="animeModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6">
       <div class="flex items-center justify-between mb-4">
@@ -282,7 +280,7 @@
           </div>
           <div>
             <label class="text-xs text-zinc-400 block mb-1">Жанри</label>
-            <input id="formGenre" type="text" placeholder="Ісекай, Фентезі" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+            <input id="formGenre" type="text" placeholder="Жанр" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
           </div>
         </div>
         <div>
@@ -314,7 +312,6 @@
     </div>
   </div>
 
-  <!-- ПРОФІЛЬ -->
   <div id="profileModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-sm p-6">
       <div class="flex items-center justify-between mb-4">
@@ -328,7 +325,7 @@
         </div>
         <div>
           <label class="text-xs text-zinc-400 block mb-1">Нікнейм</label>
-          <input id="profileNicknameInput" type="text" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+          <input id="profileNicknameInput" type="text" placeholder="Гість" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
         </div>
         <div>
           <label class="text-xs text-zinc-400 block mb-1">Пошта (необов'язково)</label>
@@ -362,15 +359,19 @@
     });
     const db = firebase.database();
 
-    const SESSION_KEY = 'neko_session_v1';
-    const PROFILE_KEY = 'neko_profile_v1';
+    const SESSION_KEY = 'neko_session_v2';
+    const PROFILE_KEY = 'neko_profile_v2';
     const ADMIN_NICK = 'адмін 1';
     const ADMIN_PASS = '56065606';
 
+    const guestProfile = { nickname: 'Гість', email: '', avatar: '' };
     let animeList = [];
-    let profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{"nickname":"Адмін 1","email":"","avatar":""}');
     let session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
     let isAdmin = !!(session && session.isAdmin);
+    let profile = isAdmin
+      ? JSON.parse(localStorage.getItem(PROFILE_KEY) || JSON.stringify({ nickname: 'Адмін 1', email: '', avatar: '' }))
+      : { ...guestProfile };
+
     let currentFilter = 'all';
     let currentAnimeId = null;
     let editingAnimeId = null;
@@ -407,9 +408,11 @@
         isAdmin = false;
         session = null;
         localStorage.removeItem(SESSION_KEY);
+        profile = { ...guestProfile };
+        applyProfile();
         applyAdminUI();
       } else {
-        document.getElementById('loginIdentityInput').value = profile.nickname || 'Адмін 1';
+        document.getElementById('loginIdentityInput').value = '';
         document.getElementById('loginPasswordInput').value = '';
         document.getElementById('loginModal').classList.remove('hidden');
       }
@@ -420,7 +423,8 @@
     function loginAccount() {
       const idVal = document.getElementById('loginIdentityInput').value.trim();
       const passVal = document.getElementById('loginPasswordInput').value;
-      const savedEmail = (profile.email || '').trim().toLowerCase();
+      const savedProfile = JSON.parse(localStorage.getItem(PROFILE_KEY) || JSON.stringify({ nickname: 'Адмін 1', email: '', avatar: '' }));
+      const savedEmail = (savedProfile.email || '').trim().toLowerCase();
       const normalized = idVal.toLowerCase();
 
       const matchesAdmin = (normalized === ADMIN_NICK || (savedEmail && normalized === savedEmail)) && passVal === ADMIN_PASS;
@@ -429,9 +433,10 @@
       session = { isAdmin: true, login: idVal, at: Date.now() };
       localStorage.setItem(SESSION_KEY, JSON.stringify(session));
       isAdmin = true;
+      profile = savedProfile;
       closeLoginModal();
+      applyProfile();
       applyAdminUI();
-      syncProfileToDb();
     }
 
     function setNetStatus(text) {
@@ -454,37 +459,19 @@
       }
     }, () => setNetStatus('помилка доступу'));
 
-    db.ref('profile').on('value', snap => {
-      const remote = snap.val();
-      if (remote && (remote.nickname || remote.avatar || remote.email)) {
-        profile = { ...profile, ...remote };
-        localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-        applyProfile();
-        applyAdminUI();
-      }
-    });
-
-    async function syncProfileToDb() {
-      if (!isAdmin) return;
-      try {
-        await db.ref('profile').set({
-          nickname: profile.nickname || 'Адмін 1',
-          email: profile.email || '',
-          avatar: profile.avatar && !profile.avatar.startsWith('data:') ? profile.avatar : ''
-        });
-      } catch (_) {}
-    }
-
     function applyProfile() {
       const hAv = document.getElementById('headerAvatar');
       const hPh = document.getElementById('headerAvatarPlaceholder');
       const hNick = document.getElementById('headerNickname');
       const nAv = document.getElementById('noteAvatar');
       const nNick = document.getElementById('noteNickname');
-      hNick.textContent = profile.nickname || 'Адмін 1';
-      nNick.textContent = profile.nickname || 'Нотатка';
-      hPh.textContent = (profile.nickname || 'А')[0].toUpperCase();
-      if (profile.avatar) {
+
+      const displayName = isAdmin ? (profile.nickname || 'Адмін 1') : 'Гість';
+      hNick.textContent = displayName;
+      nNick.textContent = displayName;
+      hPh.textContent = isAdmin ? displayName[0].toUpperCase() : '•';
+
+      if (isAdmin && profile.avatar) {
         hAv.src = profile.avatar; hAv.classList.remove('hidden'); hPh.classList.add('hidden');
         nAv.src = profile.avatar; nAv.classList.remove('hidden');
       } else {
@@ -655,7 +642,7 @@
       const anime = animeList.find(a => a.id === currentAnimeId);
       if (!anime) return;
       const title = document.getElementById('epTitleInput').value.trim();
-      const dub = document.getElementById('epDubInput').value.trim() || 'YouTube / Основна';
+      const dub = document.getElementById('epDubInput').value.trim() || 'Основна';
       const url = document.getElementById('epUrlInput').value.trim();
       if (!url) return alert('Встав посилання або iframe.');
       const episodes = [...(anime.episodes || [])];
@@ -764,6 +751,7 @@
     }
 
     function openProfileModal() {
+      if (!isAdmin) return alert('Увійди в акаунт, щоб змінювати профіль.');
       document.getElementById('profileNicknameInput').value = profile.nickname || 'Адмін 1';
       document.getElementById('profileEmailInput').value = profile.email || '';
       document.getElementById('profileAvatarUrl').value = profile.avatar && !profile.avatar.startsWith('data:') ? profile.avatar : '';
@@ -776,6 +764,7 @@
     function closeProfileModal() { document.getElementById('profileModal').classList.add('hidden'); }
 
     function saveProfile() {
+      if (!isAdmin) return;
       profile = {
         nickname: document.getElementById('profileNicknameInput').value.trim() || 'Адмін 1',
         email: document.getElementById('profileEmailInput').value.trim(),
@@ -784,7 +773,6 @@
       localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
       applyProfile();
       applyAdminUI();
-      syncProfileToDb();
       closeProfileModal();
     }
 
@@ -802,7 +790,7 @@
     }
 
     function exportData() {
-      const blob = new Blob([JSON.stringify({ animeList, profile }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ animeList }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = 'neko-anime-backup.json'; a.click();
       URL.revokeObjectURL(url);
