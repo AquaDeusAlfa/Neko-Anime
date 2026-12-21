@@ -6,7 +6,6 @@
   <title>Neko Anime — Особистий аніме-портал</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js"></script>
@@ -43,7 +42,6 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Шапка -->
   <header class="glass sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 cursor-pointer" onclick="showCatalog()">
@@ -58,14 +56,12 @@
         </div>
       </div>
 
-      <!-- Пошук -->
       <div class="hidden md:flex flex-1 max-w-md">
         <input id="searchInput" type="text" placeholder="Пошук аніме за назвою або жанром..."
           oninput="renderCatalog()"
           class="w-full bg-zinc-900/90 border border-zinc-800 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-rose-500 transition" />
       </div>
 
-      <!-- Дії -->
       <div class="flex items-center gap-2">
         <button id="addAnimeBtn" onclick="openAddModal()"
           class="hidden bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl transition items-center gap-1.5">
@@ -89,7 +85,6 @@
       </div>
     </div>
 
-    <!-- Мобільний пошук -->
     <div class="px-4 pb-3 md:hidden">
       <input id="searchInputMobile" type="text" placeholder="Пошук аніме..."
         oninput="document.getElementById('searchInput').value = this.value; renderCatalog()"
@@ -97,10 +92,7 @@
     </div>
   </header>
 
-  <!-- Основний контент -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
-
-    <!-- КАТАЛОГ -->
     <section id="catalogView">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div class="flex flex-wrap gap-2">
@@ -111,7 +103,6 @@
           <button onclick="setFilter('dropped')" data-filter="dropped" class="filter-btn bg-zinc-900 hover:bg-zinc-800 text-zinc-300 px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Кинув</button>
         </div>
 
-        <!-- Панель адміна -->
         <div id="adminToolbar" class="hidden items-center gap-2 flex-wrap">
           <button onclick="exportData()" class="text-xs bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 px-3 py-1.5 rounded-lg text-zinc-300 transition">
             Експорт JSON
@@ -123,7 +114,6 @@
       </div>
 
       <div id="syncStatus" class="text-xs text-zinc-500 mb-4">Підключення до Firebase...</div>
-
       <div id="animeGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
 
       <div id="emptyState" class="hidden text-center py-20 px-4 border border-dashed border-zinc-800 rounded-2xl bg-zinc-900/30">
@@ -138,7 +128,6 @@
       </div>
     </section>
 
-    <!-- СТОРІНКА АНІМЕ + ПЛЕЄР -->
     <section id="detailView" class="hidden">
       <button onclick="showCatalog()" class="mb-4 text-sm text-zinc-400 hover:text-white flex items-center gap-1.5 transition">
         ← Назад до каталогу
@@ -172,7 +161,7 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-zinc-900/60 border border-zinc-800 p-4 rounded-xl">
             <div>
-              <label class="text-xs text-zinc-400 block mb-1.5">Статус перегляду (локально / адмін)</label>
+              <label class="text-xs text-zinc-400 block mb-1.5">Статус перегляду</label>
               <select id="detailStatus" onchange="updateAnimeMeta()"
                 class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500">
                 <option value="watching">Дивлюся</option>
@@ -212,7 +201,6 @@
         </div>
       </div>
 
-      <!-- ПЛЕЄР -->
       <div class="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-4 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h3 class="text-lg font-bold flex items-center gap-2">
@@ -233,7 +221,6 @@
             allowfullscreen></iframe>
         </div>
 
-        <!-- Додавання серії (тільки для адміна) -->
         <div id="adminEpisodeForm" class="hidden bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 mb-5">
           <p class="text-xs font-semibold text-zinc-300 mb-3">Додати серію (YouTube / .mp4 / .m3u8 / Google Диск / iframe)</p>
           <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
@@ -256,7 +243,6 @@
     </section>
   </main>
 
-  <!-- МОДАЛКА ВХОДУ АДМІНА (Firebase Email/Password) -->
   <div id="loginModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-sm p-6">
       <div class="flex items-center justify-between mb-3">
@@ -278,7 +264,6 @@
     </div>
   </div>
 
-  <!-- МОДАЛКА ДОДАТИ / РЕДАГУВАТИ АНІМЕ -->
   <div id="animeModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6">
       <div class="flex items-center justify-between mb-4">
@@ -329,7 +314,6 @@
     </div>
   </div>
 
-  <!-- МОДАЛКА ПРОФІЛЮ -->
   <div id="profileModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-sm p-6">
       <div class="flex items-center justify-between mb-4">
@@ -368,8 +352,6 @@
   </footer>
 
   <script>
-    // ======= 1. НАЛАШТУВАННЯ FIREBASE =======
-    // Встав свій apiKey із Firebase Console -> Project Settings -> Web App
     const firebaseConfig = {
       apiKey: "ТВІЙ_API_KEY",
       authDomain: "neko-anime-74d9c.firebaseapp.com",
@@ -381,6 +363,9 @@
     const auth = firebase.auth();
     const db = firebase.database();
 
+    // Зберігаємо сесію адміна локально, щоб не вилітало після оновлення або закриття вкладки
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+
     const PROFILE_KEY = 'neko_anime_profile_local';
     let animeList = [];
     let profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{"nickname":"Ivan4ik100","avatar":""}');
@@ -390,6 +375,7 @@
     let editingAnimeId = null;
     let selectedDub = null;
     let hlsInstance = null;
+    let keepAliveTimer = null;
 
     const statusLabels = { watching: 'Дивлюся', planned: 'У планах', completed: 'Переглянуто', dropped: 'Кинув' };
     const statusColors = {
@@ -399,9 +385,23 @@
       dropped: 'bg-zinc-700/40 text-zinc-400 border-zinc-600/40'
     };
 
-    // ======= 2. АВТОРИЗАЦІЯ АДМІНА =======
+    function startTokenKeepAlive() {
+      stopTokenKeepAlive();
+      keepAliveTimer = setInterval(async () => {
+        if (auth.currentUser) {
+          try { await auth.currentUser.getIdToken(true); } catch (_) {}
+        }
+      }, 40 * 60 * 1000);
+    }
+
+    function stopTokenKeepAlive() {
+      if (keepAliveTimer) { clearInterval(keepAliveTimer); keepAliveTimer = null; }
+    }
+
     auth.onAuthStateChanged(user => {
       isAdmin = !!user;
+      if (user) startTokenKeepAlive();
+      else stopTokenKeepAlive();
       applyAdminUI();
     });
 
@@ -441,6 +441,7 @@
       const pass = document.getElementById('adminPasswordInput').value;
       if (!email || !pass) return alert('Введи email і пароль.');
       try {
+        await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
         await auth.signInWithEmailAndPassword(email, pass);
         closeLoginModal();
       } catch (e) {
@@ -448,7 +449,16 @@
       }
     }
 
-    // ======= 3. СИНХРОНІЗАЦІЯ З FIREBASE =======
+    async function ensureAdminReady() {
+      if (!auth.currentUser) return false;
+      try {
+        await auth.currentUser.getIdToken(false);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
     db.ref('anime').on('value', snap => {
       const val = snap.val() || {};
       animeList = Object.entries(val).map(([id, item]) => ({ id, ...item }));
@@ -561,7 +571,7 @@
 
     async function updateAnimeMeta() {
       const anime = animeList.find(a => a.id === currentAnimeId);
-      if (!anime || !isAdmin) return;
+      if (!anime || !(await ensureAdminReady())) return;
       try {
         await db.ref(`anime/${currentAnimeId}`).update({
           status: document.getElementById('detailStatus').value,
@@ -574,7 +584,7 @@
     }
 
     async function deleteAnime(id) {
-      if (!isAdmin) return alert('Доступ лише для адміністратора.');
+      if (!(await ensureAdminReady())) return alert('Доступ лише для адміністратора.');
       if (!confirm('Видалити це аніме?')) return;
       try {
         await db.ref(`anime/${id}`).remove();
@@ -585,7 +595,7 @@
     }
 
     async function clearAllAnime() {
-      if (!isAdmin) return alert('Доступ лише для адміністратора.');
+      if (!(await ensureAdminReady())) return alert('Доступ лише для адміністратора.');
       if (!animeList.length || !confirm('Видалити ВСІ аніме з Firebase?')) return;
       try {
         await db.ref('anime').remove();
@@ -594,7 +604,6 @@
       }
     }
 
-    // ======= 4. ПЛЕЄР (YouTube / Google Диск / .mp4 / .m3u8 / iframe) =======
     function parseVideoSource(raw) {
       const input = (raw || '').trim();
       if (!input) return null;
@@ -641,7 +650,7 @@
     }
 
     async function addEpisode() {
-      if (!isAdmin) return alert('Доступ лише для адміністратора.');
+      if (!(await ensureAdminReady())) return alert('Доступ лише для адміністратора.');
       const anime = animeList.find(a => a.id === currentAnimeId);
       if (!anime) return;
       const title = document.getElementById('epTitleInput').value.trim();
@@ -664,7 +673,7 @@
 
     async function deleteEpisode(epId, event) {
       event.stopPropagation();
-      if (!isAdmin) return alert('Доступ лише для адміністратора.');
+      if (!(await ensureAdminReady())) return alert('Доступ лише для адміністратора.');
       const anime = animeList.find(a => a.id === currentAnimeId);
       if (!anime) return;
       const episodes = (anime.episodes || []).filter(e => e.id !== epId);
@@ -696,7 +705,6 @@
       });
     }
 
-    // ======= 5. МОДАЛКИ АНІМЕ ТА ПРОФІЛЮ =======
     function openAddModal() {
       if (!isAdmin) return alert('Доступ лише для адміністратора.');
       editingAnimeId = null;
@@ -728,7 +736,7 @@
     function closeAddModal() { document.getElementById('animeModal').classList.add('hidden'); }
 
     async function saveAnime() {
-      if (!isAdmin) return alert('Доступ лише для адміністратора.');
+      if (!(await ensureAdminReady())) return alert('Доступ лише для адміністратора.');
       const title = document.getElementById('formTitle').value.trim();
       if (!title) return alert('Введи назву.');
       const poster = document.getElementById('formPosterData').value || document.getElementById('formPosterUrl').value.trim() || '';
