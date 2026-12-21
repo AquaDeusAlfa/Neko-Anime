@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Neko Anime — Особистий аніме-портал</title>
+  <title>Neko Anime</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js"></script>
   <style>
     :root {
@@ -52,7 +51,7 @@
           <h1 class="text-xl font-extrabold tracking-tight leading-none">
             Neko <span class="text-rose-500">Anime</span>
           </h1>
-          <p id="roleBadge" class="text-[11px] text-zinc-400">Гість (тільки перегляд)</p>
+          <p id="roleBadge" class="text-[11px] text-zinc-400">Гість</p>
         </div>
       </div>
 
@@ -69,18 +68,18 @@
           <span class="hidden sm:inline">Додати аніме</span>
         </button>
 
-        <button id="adminAuthBtn" onclick="handleAdminButton()"
+        <button id="authBtn" onclick="handleAuthButton()"
           class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs sm:text-sm font-medium px-3 py-2 rounded-xl transition">
-          Вхід адміна
+          Увійти
         </button>
 
         <button onclick="openProfileModal()"
           class="flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl px-2.5 py-1.5 transition">
           <img id="headerAvatar" src="" alt="Avatar" class="w-7 h-7 rounded-lg object-cover hidden" />
           <div id="headerAvatarPlaceholder" class="w-7 h-7 rounded-lg bg-rose-600/20 text-rose-400 flex items-center justify-center text-xs font-bold">
-            І
+            А
           </div>
-          <span id="headerNickname" class="text-sm font-medium hidden sm:inline">Профіль</span>
+          <span id="headerNickname" class="text-sm font-medium hidden sm:inline">Адмін 1</span>
         </button>
       </div>
     </div>
@@ -113,14 +112,14 @@
         </div>
       </div>
 
-      <div id="syncStatus" class="text-xs text-zinc-500 mb-4">Підключення до Firebase...</div>
+      <div id="netStatus" class="text-xs text-zinc-500 mb-4">Підключення до мережі: перевірка...</div>
       <div id="animeGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
 
       <div id="emptyState" class="hidden text-center py-20 px-4 border border-dashed border-zinc-800 rounded-2xl bg-zinc-900/30">
         <div class="text-5xl mb-3">🐾</div>
         <h2 class="text-xl font-bold mb-2">Каталог поки порожній</h2>
         <p id="emptyHint" class="text-zinc-400 text-sm max-w-md mx-auto mb-6">
-          Увійди як адміністратор, щоб додавати аніме, постери та серії.
+          Увійди в акаунт, щоб додавати аніме, постери та серії.
         </p>
         <button id="emptyAddBtn" onclick="openAddModal()" class="hidden bg-rose-600 hover:bg-rose-700 text-white font-semibold px-6 py-2.5 rounded-xl transition">
           + Додати перше аніме
@@ -171,7 +170,7 @@
               </select>
             </div>
             <div>
-              <label class="text-xs text-zinc-400 block mb-1.5">Твоя оцінка (1–10)</label>
+              <label class="text-xs text-zinc-400 block mb-1.5">Оцінка (1–10)</label>
               <select id="detailRating" onchange="updateAnimeMeta()"
                 class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500">
                 <option value="">Без оцінки</option>
@@ -194,7 +193,7 @@
               <img id="noteAvatar" src="" alt="" class="w-6 h-6 rounded-md object-cover hidden" />
               <span id="noteNickname" class="text-xs font-semibold text-zinc-300">Нотатка</span>
             </div>
-            <textarea id="detailNote" rows="2" placeholder="Особиста нотатка..."
+            <textarea id="detailNote" rows="2" placeholder="Нотатка..."
               oninput="updateAnimeMeta()"
               class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500"></textarea>
           </div>
@@ -243,27 +242,28 @@
     </section>
   </main>
 
+  <!-- ВХІД: НІКНЕЙМ АБО ПОШТА + ПАРОЛЬ -->
   <div id="loginModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-sm p-6">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-bold">Вхід адміністратора</h3>
+        <h3 class="text-lg font-bold">Вхід в акаунт</h3>
         <button onclick="closeLoginModal()" class="text-zinc-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
-      <p class="text-xs text-zinc-400 mb-4">Увійди через свій email і пароль із Firebase Authentication.</p>
       <div class="space-y-3 mb-4">
-        <input id="adminEmailInput" type="email" placeholder="Email"
+        <input id="loginIdentityInput" type="text" placeholder="Нікнейм або пошта"
           class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
-        <input id="adminPasswordInput" type="password" placeholder="Пароль"
-          onkeydown="if(event.key==='Enter') loginAdmin()"
+        <input id="loginPasswordInput" type="password" placeholder="Пароль"
+          onkeydown="if(event.key==='Enter') loginAccount()"
           class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
       </div>
       <div class="flex justify-end gap-2">
         <button onclick="closeLoginModal()" class="bg-zinc-800 hover:bg-zinc-700 px-4 py-2 rounded-xl text-sm">Скасувати</button>
-        <button onclick="loginAdmin()" class="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-5 py-2 rounded-xl text-sm">Увійти</button>
+        <button onclick="loginAccount()" class="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-5 py-2 rounded-xl text-sm">Увійти</button>
       </div>
     </div>
   </div>
 
+  <!-- АНІМЕ -->
   <div id="animeModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6">
       <div class="flex items-center justify-between mb-4">
@@ -314,6 +314,7 @@
     </div>
   </div>
 
+  <!-- ПРОФІЛЬ -->
   <div id="profileModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-sm p-6">
       <div class="flex items-center justify-between mb-4">
@@ -328,6 +329,10 @@
         <div>
           <label class="text-xs text-zinc-400 block mb-1">Нікнейм</label>
           <input id="profileNicknameInput" type="text" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+        </div>
+        <div>
+          <label class="text-xs text-zinc-400 block mb-1">Пошта (необов'язково)</label>
+          <input id="profileEmailInput" type="email" placeholder="name@example.com" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
         </div>
         <div>
           <label class="text-xs text-zinc-400 block mb-1">Аватарка (URL)</label>
@@ -348,34 +353,29 @@
   </div>
 
   <footer class="border-t border-zinc-900 py-4 text-center text-xs text-zinc-500">
-    Neko Anime • Захищено Firebase Auth та правилами безпеки Realtime Database.
+    Neko Anime
   </footer>
 
   <script>
-    const firebaseConfig = {
-      apiKey: "ТВІЙ_API_KEY",
-      authDomain: "neko-anime-74d9c.firebaseapp.com",
-      databaseURL: "https://neko-anime-74d9c-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "neko-anime-74d9c"
-    };
-
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
+    firebase.initializeApp({
+      databaseURL: 'https://neko-anime-74d9c-default-rtdb.europe-west1.firebasedatabase.app'
+    });
     const db = firebase.database();
 
-    // Зберігаємо сесію адміна локально, щоб не вилітало після оновлення або закриття вкладки
-    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+    const SESSION_KEY = 'neko_session_v1';
+    const PROFILE_KEY = 'neko_profile_v1';
+    const ADMIN_NICK = 'адмін 1';
+    const ADMIN_PASS = '56065606';
 
-    const PROFILE_KEY = 'neko_anime_profile_local';
     let animeList = [];
-    let profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{"nickname":"Ivan4ik100","avatar":""}');
-    let isAdmin = false;
+    let profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{"nickname":"Адмін 1","email":"","avatar":""}');
+    let session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+    let isAdmin = !!(session && session.isAdmin);
     let currentFilter = 'all';
     let currentAnimeId = null;
     let editingAnimeId = null;
     let selectedDub = null;
     let hlsInstance = null;
-    let keepAliveTimer = null;
 
     const statusLabels = { watching: 'Дивлюся', planned: 'У планах', completed: 'Переглянуто', dropped: 'Кинув' };
     const statusColors = {
@@ -385,31 +385,9 @@
       dropped: 'bg-zinc-700/40 text-zinc-400 border-zinc-600/40'
     };
 
-    function startTokenKeepAlive() {
-      stopTokenKeepAlive();
-      keepAliveTimer = setInterval(async () => {
-        if (auth.currentUser) {
-          try { await auth.currentUser.getIdToken(true); } catch (_) {}
-        }
-      }, 40 * 60 * 1000);
-    }
-
-    function stopTokenKeepAlive() {
-      if (keepAliveTimer) { clearInterval(keepAliveTimer); keepAliveTimer = null; }
-    }
-
-    auth.onAuthStateChanged(user => {
-      isAdmin = !!user;
-      if (user) startTokenKeepAlive();
-      else stopTokenKeepAlive();
-      applyAdminUI();
-    });
-
     function applyAdminUI() {
-      document.getElementById('roleBadge').textContent = isAdmin
-        ? `Адмін (${auth.currentUser?.email || 'Firebase'})`
-        : 'Гість (тільки перегляд)';
-      document.getElementById('adminAuthBtn').textContent = isAdmin ? 'Вийти' : 'Вхід адміна';
+      document.getElementById('roleBadge').textContent = isAdmin ? (profile.nickname || 'Адмін 1') : 'Гість';
+      document.getElementById('authBtn').textContent = isAdmin ? 'Вийти' : 'Увійти';
       document.getElementById('addAnimeBtn').classList.toggle('hidden', !isAdmin);
       document.getElementById('addAnimeBtn').classList.toggle('flex', isAdmin);
       document.getElementById('adminToolbar').classList.toggle('hidden', !isAdmin);
@@ -417,62 +395,85 @@
       document.getElementById('emptyAddBtn').classList.toggle('hidden', !isAdmin);
       document.getElementById('emptyHint').textContent = isAdmin
         ? 'Натисни кнопку нижче, щоб додати перше аніме.'
-        : 'Увійди як адміністратор, щоб додавати аніме, постери та серії.';
+        : 'Увійди в акаунт, щоб додавати аніме, постери та серії.';
       document.getElementById('detailAdminActions').classList.toggle('hidden', !isAdmin);
       document.getElementById('detailAdminActions').classList.toggle('grid', isAdmin);
       document.getElementById('adminEpisodeForm').classList.toggle('hidden', !isAdmin);
       if (currentAnimeId) renderEpisodes();
     }
 
-    function handleAdminButton() {
+    function handleAuthButton() {
       if (isAdmin) {
-        auth.signOut();
+        isAdmin = false;
+        session = null;
+        localStorage.removeItem(SESSION_KEY);
+        applyAdminUI();
       } else {
-        document.getElementById('adminEmailInput').value = '';
-        document.getElementById('adminPasswordInput').value = '';
+        document.getElementById('loginIdentityInput').value = profile.nickname || 'Адмін 1';
+        document.getElementById('loginPasswordInput').value = '';
         document.getElementById('loginModal').classList.remove('hidden');
       }
     }
 
     function closeLoginModal() { document.getElementById('loginModal').classList.add('hidden'); }
 
-    async function loginAdmin() {
-      const email = document.getElementById('adminEmailInput').value.trim();
-      const pass = document.getElementById('adminPasswordInput').value;
-      if (!email || !pass) return alert('Введи email і пароль.');
-      try {
-        await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-        await auth.signInWithEmailAndPassword(email, pass);
-        closeLoginModal();
-      } catch (e) {
-        alert('Помилка входу: ' + e.message);
-      }
+    function loginAccount() {
+      const idVal = document.getElementById('loginIdentityInput').value.trim();
+      const passVal = document.getElementById('loginPasswordInput').value;
+      const savedEmail = (profile.email || '').trim().toLowerCase();
+      const normalized = idVal.toLowerCase();
+
+      const matchesAdmin = (normalized === ADMIN_NICK || (savedEmail && normalized === savedEmail)) && passVal === ADMIN_PASS;
+      if (!matchesAdmin) return alert('Невірний нікнейм/пошта або пароль.');
+
+      session = { isAdmin: true, login: idVal, at: Date.now() };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      isAdmin = true;
+      closeLoginModal();
+      applyAdminUI();
+      syncProfileToDb();
     }
 
-    async function ensureAdminReady() {
-      if (!auth.currentUser) return false;
-      try {
-        await auth.currentUser.getIdToken(false);
-        return true;
-      } catch (_) {
-        return false;
-      }
+    function setNetStatus(text) {
+      document.getElementById('netStatus').textContent = 'Підключення до мережі: ' + text;
     }
+
+    db.ref('.info/connected').on('value', snap => {
+      setNetStatus(snap.val() ? 'онлайн' : 'очікування з’єднання');
+    });
 
     db.ref('anime').on('value', snap => {
       const val = snap.val() || {};
       animeList = Object.entries(val).map(([id, item]) => ({ id, ...item }));
       animeList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      document.getElementById('syncStatus').textContent = `Підключено до Firebase • Тайтлів у базі: ${animeList.length}`;
       renderCatalog();
       if (currentAnimeId) {
         const exists = animeList.find(a => a.id === currentAnimeId);
         if (exists) renderEpisodes();
         else showCatalog();
       }
-    }, err => {
-      document.getElementById('syncStatus').textContent = 'Помилка читання Firebase: ' + err.message;
+    }, () => setNetStatus('помилка доступу'));
+
+    db.ref('profile').on('value', snap => {
+      const remote = snap.val();
+      if (remote && (remote.nickname || remote.avatar || remote.email)) {
+        profile = { ...profile, ...remote };
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+        applyProfile();
+        applyAdminUI();
+      }
     });
+
+    async function syncProfileToDb() {
+      if (!isAdmin) return;
+      try {
+        await db.ref('profile').set({
+          nickname: profile.nickname || 'Адмін 1',
+          email: profile.email || '',
+          avatar: profile.avatar && !profile.avatar.startsWith('data:') ? profile.avatar : ''
+        });
+      } catch (_) {}
+    }
 
     function applyProfile() {
       const hAv = document.getElementById('headerAvatar');
@@ -480,9 +481,9 @@
       const hNick = document.getElementById('headerNickname');
       const nAv = document.getElementById('noteAvatar');
       const nNick = document.getElementById('noteNickname');
-      hNick.textContent = profile.nickname || 'Профіль';
+      hNick.textContent = profile.nickname || 'Адмін 1';
       nNick.textContent = profile.nickname || 'Нотатка';
-      hPh.textContent = (profile.nickname || 'П')[0].toUpperCase();
+      hPh.textContent = (profile.nickname || 'А')[0].toUpperCase();
       if (profile.avatar) {
         hAv.src = profile.avatar; hAv.classList.remove('hidden'); hPh.classList.add('hidden');
         nAv.src = profile.avatar; nAv.classList.remove('hidden');
@@ -571,7 +572,7 @@
 
     async function updateAnimeMeta() {
       const anime = animeList.find(a => a.id === currentAnimeId);
-      if (!anime || !(await ensureAdminReady())) return;
+      if (!anime || !isAdmin) return;
       try {
         await db.ref(`anime/${currentAnimeId}`).update({
           status: document.getElementById('detailStatus').value,
@@ -579,12 +580,12 @@
           note: document.getElementById('detailNote').value
         });
       } catch (e) {
-        alert('Немає прав на запис: ' + e.message);
+        alert('Не вдалося зберегти: ' + e.message);
       }
     }
 
     async function deleteAnime(id) {
-      if (!(await ensureAdminReady())) return alert('Доступ лише для адміністратора.');
+      if (!isAdmin) return alert('Увійди в акаунт.');
       if (!confirm('Видалити це аніме?')) return;
       try {
         await db.ref(`anime/${id}`).remove();
@@ -595,8 +596,8 @@
     }
 
     async function clearAllAnime() {
-      if (!(await ensureAdminReady())) return alert('Доступ лише для адміністратора.');
-      if (!animeList.length || !confirm('Видалити ВСІ аніме з Firebase?')) return;
+      if (!isAdmin) return alert('Увійди в акаунт.');
+      if (!animeList.length || !confirm('Видалити ВСІ аніме?')) return;
       try {
         await db.ref('anime').remove();
       } catch (e) {
@@ -650,7 +651,7 @@
     }
 
     async function addEpisode() {
-      if (!(await ensureAdminReady())) return alert('Доступ лише для адміністратора.');
+      if (!isAdmin) return alert('Увійди в акаунт.');
       const anime = animeList.find(a => a.id === currentAnimeId);
       if (!anime) return;
       const title = document.getElementById('epTitleInput').value.trim();
@@ -673,7 +674,7 @@
 
     async function deleteEpisode(epId, event) {
       event.stopPropagation();
-      if (!(await ensureAdminReady())) return alert('Доступ лише для адміністратора.');
+      if (!isAdmin) return alert('Увійди в акаунт.');
       const anime = animeList.find(a => a.id === currentAnimeId);
       if (!anime) return;
       const episodes = (anime.episodes || []).filter(e => e.id !== epId);
@@ -706,7 +707,7 @@
     }
 
     function openAddModal() {
-      if (!isAdmin) return alert('Доступ лише для адміністратора.');
+      if (!isAdmin) return alert('Увійди в акаунт.');
       editingAnimeId = null;
       document.getElementById('animeModalTitle').textContent = 'Додати нове аніме';
       ['formTitle', 'formYear', 'formGenre', 'formPosterUrl', 'formPosterData', 'formDesc'].forEach(id => document.getElementById(id).value = '');
@@ -716,7 +717,7 @@
     }
 
     function openEditModal(id) {
-      if (!isAdmin) return alert('Доступ лише для адміністратора.');
+      if (!isAdmin) return alert('Увійди в акаунт.');
       const anime = animeList.find(a => a.id === id);
       if (!anime) return;
       editingAnimeId = id;
@@ -736,7 +737,7 @@
     function closeAddModal() { document.getElementById('animeModal').classList.add('hidden'); }
 
     async function saveAnime() {
-      if (!(await ensureAdminReady())) return alert('Доступ лише для адміністратора.');
+      if (!isAdmin) return alert('Увійди в акаунт.');
       const title = document.getElementById('formTitle').value.trim();
       if (!title) return alert('Введи назву.');
       const poster = document.getElementById('formPosterData').value || document.getElementById('formPosterUrl').value.trim() || '';
@@ -758,12 +759,13 @@
           closeAddModal();
         }
       } catch (e) {
-        alert('Помилка запису в Firebase: ' + e.message);
+        alert('Помилка збереження: ' + e.message);
       }
     }
 
     function openProfileModal() {
-      document.getElementById('profileNicknameInput').value = profile.nickname || '';
+      document.getElementById('profileNicknameInput').value = profile.nickname || 'Адмін 1';
+      document.getElementById('profileEmailInput').value = profile.email || '';
       document.getElementById('profileAvatarUrl').value = profile.avatar && !profile.avatar.startsWith('data:') ? profile.avatar : '';
       document.getElementById('profileAvatarData').value = profile.avatar && profile.avatar.startsWith('data:') ? profile.avatar : '';
       const prev = document.getElementById('profilePreview'), ph = document.getElementById('profilePreviewPlaceholder');
@@ -775,11 +777,14 @@
 
     function saveProfile() {
       profile = {
-        nickname: document.getElementById('profileNicknameInput').value.trim() || 'Ivan4ik100',
+        nickname: document.getElementById('profileNicknameInput').value.trim() || 'Адмін 1',
+        email: document.getElementById('profileEmailInput').value.trim(),
         avatar: document.getElementById('profileAvatarData').value || document.getElementById('profileAvatarUrl').value.trim() || ''
       };
       localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
       applyProfile();
+      applyAdminUI();
+      syncProfileToDb();
       closeProfileModal();
     }
 
