@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="uk" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neko Anime — Дивитись аніме онлайн</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            bg: '#0f0f13',
+            card: '#18181f',
+            cardHover: '#202029',
+            border: '#272732',
+            accent: '#e11d48',
+            accentDark: '#be123c',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      background-color: #0f0f13;
+      color: #f4f4f5;
+      font-family: 'Inter', sans-serif;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f0f13; }
+    ::-webkit-scrollbar-thumb { background: #2d2d3a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #e11d48; }
+
+    /* Subtle animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.28s ease-out forwards; }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .line-clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .poster-shine::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15,15,19,0.05) 0%, rgba(15,15,19,0.2) 55%, rgba(15,15,19,0.92) 100%);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0f0f13] text-zinc-100 selection:bg-rose-600/40 selection:text-white">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 w-full border-b border-[#272732]/80 bg-[#0f0f13]/90 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-6 min-w-0">
+        <button onclick="switchTab('home')" class="flex items-center gap-2.5 group shrink-0 focus:outline-none">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-rose-800 flex items-center justify-center shadow-lg shadow-rose-900/40 group-hover:scale-105 transition">
+            <!-- Minimalist Neko Cat SVG -->
+            <svg viewBox="0 0 24 24" class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 11V4l4.5 3.2A8 8 0 0 1 12 6.5a8 8 0 0 1 3.5.7L20 4v7a8 8 0 1 1-16 0Z"/>
+              <circle cx="9.2" cy="12.5" r="1" fill="currentColor" stroke="none"/>
+              <circle cx="14.8" cy="12.5" r="1" fill="currentColor" stroke="none"/>
+              <path d="M10.5 15.5c.8.8 2.2.8 3 0"/>
+            </svg>
+          </div>
+          <div class="text-left leading-none">
+            <span class="block text-lg font-extrabold tracking-tight text-white">Neko <span class="text-rose-500">Anime</span></span>
+            <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400 mt-0.5">Personal Hub</span>
+          </div>
+        </button>
+
+        <!-- Desktop Nav -->
+        <nav class="hidden md:flex items-center gap-1">
+          <button data-nav="home" onclick="switchTab('home')" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition">Головна</button>
+          <button data-nav="catalog" onclick="switchTab('catalog')" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition">Каталог</button>
+          <button data-nav="lists" onclick="switchTab('lists')" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition">Мої списки</button>
+          <button onclick="openRandomAnime()" class="px-3.5 py-2 rounded-lg text-sm font-medium text-zinc-300 hover:text-white hover:bg-[#1f1f29] transition flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 00-3.7-3.7 48.678 48.678 0 00-7.324 0 4.006 4.006 0 00-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3l-3-3m-12 3c0 1.232.046 2.453.138 3.662a4.006 4.006 0 003.7 3.7 48.656 48.656 0 007.324 0 4.006 4.006 0 003.7-3.7c.017-.22.032-.441.046-.662M4.5 12l3 3m-3-3l-3 3" />
+            </svg>
+            Випадкове
+          </button>
+        </nav>
+      </div>
+
+      <!-- Search & Add Button -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-1 justify-end max-w-md">
+        <div class="relative flex-1 max-w-[240px] sm:max-w-[280px]">
+          <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+          </svg>
+          <input
+            id="global-search"
+            type="text"
+            placeholder="Пошук аніме або жанру..."
+            oninput="handleSearchInput(this.value)"
+            class="w-full pl-9 pr-3 py-2 text-sm rounded-xl bg-[#18181f] border border-[#272732] text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500/40 transition"
+          />
+        </div>
+        <button onclick="openAddModal()" class="shrink-0 inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-sm font-semibold shadow-lg shadow-rose-900/30 transition">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+          </svg>
+          <span class="hidden sm:inline">Додати тайтл</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Bar -->
+    <div class="md:hidden border-t border-[#272732]/70 bg-[#121218] px-3 py-1.5 flex items-center justify-around gap-1">
+      <button data-nav="home" onclick="switchTab('home')" class="nav-btn-mobile flex-1 py-1.5 rounded-lg text-xs font-medium text-center transition">Головна</button>
+      <button data-nav="catalog" onclick="switchTab('catalog')" class="nav-btn-mobile flex-1 py-1.5 rounded-lg text-xs font-medium text-center transition">Каталог</button>
+      <button data-nav="lists" onclick="switchTab('lists')" class="nav-btn-mobile flex-1 py-1.5 rounded-lg text-xs font-medium text-center transition">Списки</button>
+      <button onclick="openRandomAnime()" class="flex-1 py-1.5 rounded-lg text-xs font-medium text-center text-zinc-300 hover:bg-[#1f1f29] transition">Випадкове</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Dynamic Views Rendered by JS -->
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-12 border-t border-[#272732] bg-[#0c0c10]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-rose-600/20 border border-rose-500/30 flex items-center justify-center">
+          <span class="text-rose-500 font-black text-sm">N</span>
+        </div>
+        <div>
+          <p class="text-sm font-semibold text-zinc-200">Neko Anime</p>
+          <p class="text-xs text-zinc-500">Твій особистий аніме-простір • Усі дані зберігаються локально в браузері</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <button onclick="openGuideModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#18181f] hover:bg-[#22222c] border border-[#2d2d3a] text-sm font-medium text-zinc-200 transition">
+          <svg class="w-4 h-4 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          Як вставити плеєр?
+        </button>
+        <button onclick="resetLocalData()" class="px-3 py-2 rounded-xl text-xs font-medium text-zinc-500 hover:text-rose-400 transition">
+          Скинути базу
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- WATCH MODAL -->
+  <div id="watch-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md overflow-y-auto p-2 sm:p-6">
+    <div class="max-w-6xl mx-auto bg-[#121218] border border-[#272732] rounded-2xl shadow-2xl overflow-hidden animate-fade-in my-2 sm:my-6">
+      <!-- Top Bar -->
+      <div class="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-[#272732] bg-[#16161e]">
+        <div class="min-w-0 pr-3">
+          <h2 id="wm-title" class="text-base sm:text-xl font-bold text-white truncate"></h2>
+          <p id="wm-orig" class="text-xs text-zinc-400 truncate"></p>
+        </div>
+        <button onclick="closeWatchModal()" class="p-2 rounded-xl bg-[#22222c] hover:bg-rose-600 text-zinc-300 hover:text-white transition shrink-0" aria-label="Закрити">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-6 space-y-6">
+        <!-- Player Controls Header -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <!-- Source Tabs -->
+          <div class="inline-flex p-1 rounded-xl bg-[#18181f] border border-[#272732] self-start flex-wrap gap-1">
+            <button onclick="setPlayerMode('html5')" id="tab-html5" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition">HTML5 (.mp4)</button>
+            <button onclick="setPlayerMode('iframe')" id="tab-iframe" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition">Iframe / YouTube</button>
+            <button onclick="toggleCustomInput()" id="tab-custom" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-rose-400 hover:bg-rose-600/15 transition">
+              + Вставити своє посилання
+            </button>
+          </div>
+
+          <!-- Voiceover Selector -->
+          <div class="flex items-center gap-2">
+            <label for="wm-voice" class="text-xs font-medium text-zinc-400 shrink-0">Озвучка:</label>
+            <select id="wm-voice" onchange="changeVoice(this.value)" class="bg-[#18181f] border border-[#272732] text-zinc-100 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-rose-500">
+            </select>
+          </div>
+        </div>
+
+        <!-- Quick Custom Link Box -->
+        <div id="custom-link-box" class="hidden p-4 rounded-xl bg-[#18181f] border border-rose-500/40 space-y-2.5 animate-fade-in">
+          <p class="text-xs text-zinc-300">
+            Встав пряме посилання на <b>.mp4</b>, URL для <b>embed/iframe</b> (наприклад YouTube або балансер) чи цілий тег <code class="text-rose-400 bg-black/40 px-1.5 py-0.5 rounded">&lt;iframe ...&gt;</code>:
+          </p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="custom-video-input" type="text" placeholder="https://... або <iframe src='...'></iframe>" class="flex-1 px-3.5 py-2 text-sm rounded-xl bg-[#0f0f13] border border-[#2d2d3a] text-white placeholder-zinc-500 focus:outline-none focus:border-rose-500" />
+            <button onclick="applyCustomVideo()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition shrink-0">
+              Відтворити зараз
+            </button>
+          </div>
+        </div>
+
+        <!-- Player Screen -->
+        <div class="relative w-full aspect-video bg-black rounded-2xl overflow-hidden border border-[#272732] shadow-2xl">
+          <div id="player-stage" class="w-full h-full flex items-center justify-center"></div>
+        </div>
+
+        <!-- Episodes Navigation -->
+        <div class="bg-[#18181f] border border-[#272732] rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-white">Серії</span>
+              <span id="wm-ep-indicator" class="text-xs px-2 py-0.5 rounded-md bg-rose-600/20 text-rose-400 font-semibold"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="stepEpisode(-1)" class="px-3 py-1.5 rounded-lg bg-[#23232f] hover:bg-[#2d2d3c] text-xs font-medium text-zinc-200 transition">← Попередня</button>
+              <button onclick="stepEpisode(1)" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-semibold text-white transition">Наступна →</button>
+            </div>
+          </div>
+          <div id="wm-episodes" class="flex flex-wrap gap-2 max-h-40 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Info & Personal Controls Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Poster & Quick Status -->
+          <div class="lg:col-span-4 space-y-4">
+            <div id="wm-poster" class="relative w-full max-w-[280px] mx-auto lg:max-w-none aspect-[2/3] rounded-2xl overflow-hidden border border-[#272732] shadow-xl"></div>
+            <div class="bg-[#18181f] border border-[#272732] rounded-2xl p-4 space-y-3">
+              <p class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Мій статус перегляду</p>
+              <div id="wm-status-buttons" class="grid grid-cols-2 gap-2"></div>
+
+              <div class="pt-2 border-t border-[#272732]">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Моя оцінка</span>
+                  <span id="wm-user-rating-label" class="text-sm font-bold text-amber-400">— / 10</span>
+                </div>
+                <div id="wm-rating-stars" class="flex items-center justify-between gap-1"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Metadata, Description & Notes -->
+          <div class="lg:col-span-8 space-y-5">
+            <div class="bg-[#18181f] border border-[#272732] rounded-2xl p-5 space-y-4">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="wm-rating" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30 text-xs font-bold"></span>
+                <span id="wm-year" class="px-2.5 py-1 rounded-lg bg-[#23232f] text-zinc-200 text-xs font-semibold"></span>
+                <span id="wm-status-badge" class="px-2.5 py-1 rounded-lg text-xs font-semibold"></span>
+                <span id="wm-eps-count" class="px-2.5 py-1 rounded-lg bg-[#23232f] text-zinc-300 text-xs font-medium"></span>
+              </div>
+
+              <div id="wm-genres" class="flex flex-wrap gap-2"></div>
+
+              <div>
+                <h3 class="text-sm font-bold text-zinc-200 mb-1.5">Опис</h3>
+                <p id="wm-desc" class="text-sm text-zinc-300 leading-relaxed"></p>
+              </div>
+            </div>
+
+            <!-- Personal Notes -->
+            <div class="bg-[#18181f] border border-[#272732] rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-zinc-200">Мої нотатки до тайтлу</h3>
+                <span class="text-xs text-zinc-500">Зберігається автоматично</span>
+              </div>
+              <textarea
+                id="wm-notes"
+                rows="3"
+                placeholder="Наприклад: зупинився на 5 серії на 12:40, крута музика на опенінгу..."
+                oninput="saveNote(this.value)"
+                class="w-full p-3 rounded-xl bg-[#0f0f13] border border-[#272732] text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-rose-500 resize-y"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD TITLE MODAL -->
+  <div id="add-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+    <div class="max-w-2xl mx-auto bg-[#16161e] border border-[#272732] rounded-2xl shadow-2xl overflow-hidden animate-fade-in my-4">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-[#272732]">
+        <h2 class="text-lg font-bold text-white">Додати новий тайтл</h2>
+        <button onclick="closeAddModal()" class="p-1.5 rounded-lg bg-[#23232f] hover:bg-rose-600 text-zinc-300 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="add-anime-form" onsubmit="submitNewAnime(event)" class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Назва (українською) *</label>
+            <input name="title" required placeholder="Наприклад: Володар" class="w-full px-3.5 py-2 text-sm rounded-xl bg-[#0f0f13] border border-[#272732] text-white focus:outline-none focus:border-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Оригінальна назва</label>
+            <input name="origTitle" placeholder="Overlord" class="w-full px-3.5 py-2 text-sm rounded-xl bg-[#0f0f13] border border-[#272732] text-white focus:outline-none focus:border-rose-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Рік</label>
+            <input name="year" type="number" min="1980" max="2030" value="2025" class="w-full px-3.5 py-2 text-sm rounded-xl bg-[#0f0f13] border border-[#272732] text-white focus:outline-none focus:border-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Кількість серій</label>
+            <input name="episodes" type="number" min="1" max="2000" value="12" class="w-full px-3.5 py-2 text-sm rounded-xl bg-[#0f0f13] border border-[#272732] text-white focus:outline-none focus:border-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Статус</label>
+            <select name="status" class="w-full px-3.5 py-2 text-sm rounded-xl bg-[#0f0f13] border border-[#272732] text-white focus:outline-none focus:border-rose-500">
+              <option value="Виходить">Виходить</option>
+              <option value="Завершено">Завершено</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Жанри (через кому) *</label>
+            <input name="genres" required placeholder="Ісекай, Фентезі, Екшн" class="w-full px-3.5 py-2 text-sm rounded-xl bg-[#0f0f13] border border-[#272732] text-white focus:outline-none focus:border-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Озвучка</label>
+            <input name="voice" placeholder="Українська (Amanogawa)" value="Українська (Amanogawa)" class="w-full px-3.5 py-2 text-sm rounded-xl bg-[#0f0f13] border border-[#272732] text-white focus:outline-none focus:border-rose-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">URL постера (необов'язково)</label>
+          <input name="posterUrl" placeholder="https://... (якщо порожньо — згенерується стильний градієнт)" class="w-full px-3.5 py-2 text-sm rounded-xl bg-[#0f0f13] border border-[#272732] text-white focus:outline-none focus:border-rose-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Посилання на відео (.mp4 або iframe embed URL)</label>
+          <input name="videoUrl" placeholder="https://www.youtube.com/embed/... або https://.../ep1.mp4" class="w-full px-3.5 py-2 text-sm rounded-xl bg-[#0f0f13] border border-[#272732] text-white focus:outline-none focus:border-rose-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Опис</label>
+          <textarea name="description" rows="3" placeholder="Короткий опис сюжету..." class="w-full px-3.5 py-2 text-sm rounded-xl bg-[#0f0f13] border border-[#272732] text-white focus:outline-none focus:border-rose-500"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl bg-[#23232f] hover:bg-[#2f2f3d] text-sm font-medium text-zinc-200 transition">Скасувати</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-sm font-semibold text-white shadow-lg shadow-rose-900/30 transition">Зберегти в каталог</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- GUIDE MODAL -->
+  <div id="guide-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+    <div class="max-w-xl mx-auto bg-[#16161e] border border-[#272732] rounded-2xl shadow-2xl overflow-hidden animate-fade-in my-6">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-[#272732]">
+        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+          Як вставити плеєр у Neko Anime?
+        </h2>
+        <button onclick="closeGuideModal()" class="p-1.5 rounded-lg bg-[#23232f] hover:bg-rose-600 text-zinc-300 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-sm text-zinc-300 leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-[#0f0f13] border border-[#272732]">
+          <p class="font-semibold text-white mb-1">1. Через Iframe / Embed-код (найпростіший спосіб)</p>
+          <p class="text-xs text-zinc-400">На YouTube або будь-якій іншій платформі натисни <b>Поділитися → Вбудувати (Embed)</b>, скопіюй посилання або весь тег <code class="text-rose-400">&lt;iframe ...&gt;</code> і встав через кнопку <b>«+ Вставити своє посилання»</b> під плеєром.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#0f0f13] border border-[#272732]">
+          <p class="font-semibold text-white mb-1">2. Пряме посилання на файл (.mp4)</p>
+          <p class="text-xs text-zinc-400">Якщо в тебе є власне посилання на відеофайл <code class="text-rose-400">.mp4</code>, обери вкладку <b>HTML5 (.mp4)</b> та встав його. Плеєр підтримує перемотку, гучність і повноекранний режим.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#0f0f13] border border-[#272732]">
+          <p class="font-semibold text-white mb-1">3. Постійне додавання в каталог</p>
+          <p class="text-xs text-zinc-400">Натисни <b>«+ Додати тайтл»</b> у шапці сайту, щоб додати аніме зі своїм описом, жанрами, обкладинкою та відео-посиланням. Воно збережеться у твоєму браузері назавжди.</p>
+        </div>
+        <button onclick="closeGuideModal()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold transition">Зрозуміло, дякую!</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // SEED DATA (8 popular anime titles with stylized CSS/SVG poster gradients)
+    // =========================================================================
+    const DEFAULT_VOICES = [
+      'Українська (Amanogawa)',
+      'Українська (Inari)',
+      'AniLibria (RU)',
+      'Оригінал + субтитри'
+    ];
+
+    const SAMPLE_MP4 = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4';
+
+    const SEED_ANIME = [
+      {
+        id: 'solo-leveling',
+        title: 'Підняття рівня наодинці',
+        origTitle: 'Ore dake Level Up na Ken',
+        year: 2024,
+        status: 'Завершено',
+        rating: 8.9,
+        episodes: 12,
+        genres: ['Екшн', 'Фентезі', 'Пригоди'],
+        description: 'Десять років тому відкрилися ворота, що з’єднують світ людей зі світом монстрів. Сон Джінву — найслабший мисливець рангу E, якого прозвали «найслабшою зброєю людства». Але одного дня в підземеллі він отримує таємничу Систему, що дозволяє йому єдиному підвищувати свій рівень.',
+        gradient: 'from-[#1e1b4b] via-[#31102f] to-[#be123c]',
+        accentHex: '#e11d48',
+        kanji: '俺だけレベル',
+        posterUrl: '',
+        mp4Url: SAMPLE_MP4,
+        embedUrl: 'https://www.youtube.com/embed/I6JIwjWOhnQ',
+        voices: DEFAULT_VOICES,
+        updatedLabel: 'Оновлено сьогодні'
+      },
+      {
+        id: 'frieren',
+        title: 'Проводжальниця Фрірен',
+        origTitle: 'Sousou no Frieren',
+        year: 2023,
+        status: 'Завершено',
+        rating: 9.4,
+        episodes: 28,
+        genres: ['Фентезі', 'Пригоди', 'Драма'],
+        description: 'Після десятилітньої подорожі загін героїв здолав Короля Демонів. Для ельфійки-магині Фрірен ці роки — лише мить. Коли час невблаганно забирає її друзів, вона вирушає в нову подорож, щоб краще зрозуміти людей і зберегти теплі спогади.',
+        gradient: 'from-[#064e3b] via-[#0f172a] to-[#334155]',
+        accentHex: '#10b981',
+        kanji: '葬送のフリー',
+        posterUrl: '',
+        mp4Url: SAMPLE_MP4,
+        embedUrl: 'https://www.youtube.com/embed/Iwr1aLEDpe4',
+        voices: DEFAULT_VOICES,
+        updatedLabel: 'Серія 28'
+      },
+      {
+        id: 're-zero',
+        title: 'Re:Zero — життя в іншому світі з нуля',
+        origTitle: 'Re:Zero kara Hajimeru Isekai Seikatsu',
+        year: 2024,
+        status: 'Виходить',
+        rating: 8.8,
+        episodes: 16,
+        genres: ['Ісекай', 'Фентезі', 'Драма'],
+        description: 'Субару Нацукі раптово переноситься у фентезійний світ просто з магазину. Не маючи суперсил, він отримує лише одне прокляття-дар — «Повернення смертю», яке відмотує час назад щоразу, коли він гине, змушуючи знову і знову рятувати тих, хто йому дорогий.',
+        gradient: 'from-[#3b0764] via-[#1e1b4b] to-[#be123c]',
+        accentHex: '#a855f7',
+        kanji: 'リゼロ',
+        posterUrl: '',
+        mp4Url: SAMPLE_MP4,
+        embedUrl: 'https://www.youtube.com/embed/Slz_NGkxSLM',
+        voices: DEFAULT_VOICES,
+        updatedLabel: 'Нова серія!'
+      },
+      {
+        id: 'mushoku-tensei',
+        title: 'Безробітний: Реінкарнація',
+        origTitle: 'Mushoku Tensei: Isekai Ittara Honki Dasu',
+        year: 2024,
+        status: 'Завершено',
+        rating: 8.7,
+        episodes: 24,
+        genres: ['Ісекай', 'Фентезі', 'Пригоди', 'Драма'],
+        description: 'Отримавши другий шанс після трагічної загибелі, чоловік перероджується у світі меча і магії як немовля Рудеус Ґрейрат. Зберігши спогади минулого життя, він клянеться цього разу прожити його на повну без жодного жалю.',
+        gradient: 'from-[#78350f] via-[#27272a] to-[#0f172a]',
+        accentHex: '#f59e0b',
+        kanji: '無職転生',
+        posterUrl: '',
+        mp4Url: SAMPLE_MP4,
+        embedUrl: 'https://www.youtube.com/embed/Qx0tZ1e6r1w',
+        voices: DEFAULT_VOICES,
+        updatedLabel: 'Серія 24'
+      },
+      {
+        id: 'tensura',
+        title: 'Моє переродження у слиз',
+        origTitle: 'Tensei shitara Slime Datta Ken',
+        year: 2024,
+        status: 'Завершено',
+        rating: 8.5,
+        episodes: 24,
+        genres: ['Ісекай', 'Фентезі', 'Комедія', 'Пригоди'],
+        description: 'Звичайний офісний працівник Сатору Мікамі перероджується в іншому світі... у вигляді маленького синього слизу! Здобувши неймовірну силу «Хижака», він бере ім’я Рімуру Темпест і вирішує створити країну, де всі раси житимуть у мирі.',
+        gradient: 'from-[#0369a1] via-[#1e293b] to-[#0f172a]',
+        accentHex: '#38bdf8',
+        kanji: '転スラ',
+        posterUrl: '',
+        mp4Url: SAMPLE_MP4,
+        embedUrl: 'https://www.youtube.com/embed/uOzwqb74K34',
+        voices: DEFAULT_VOICES,
+        updatedLabel: 'Серія 24'
+      },
+      {
+        id: 'jujutsu-kaisen',
+        title: 'Магічна битва',
+        origTitle: 'Jujutsu Kaisen',
+        year: 2023,
+        status: 'Завершено',
+        rating: 8.9,
+        episodes: 23,
+        genres: ['Екшн', 'Фентезі'],
+        description: 'Щоб урятувати друзів від проклятих духів, старшокласник Юджі Ітадорі ковтає проклятий артефакт — палець могутнього Рьомена Сукуни. Тепер він вступає до Токійського коледжу магії, де щодня балансує на межі життя і смерті.',
+        gradient: 'from-[#881337] via-[#18181b] to-[#1e1b4b]',
+        accentHex: '#f43f5e',
+        kanji: '呪術廻戦',
+        posterUrl: '',
+        mp4Url: SAMPLE_MP4,
+        embedUrl: 'https://www.youtube.com/embed/pkKu9hLT-t8',
+        voices: DEFAULT_VOICES,
+        updatedLabel: '2 сезон'
+      },
+      {
+        id: 'demon-slayer',
+        title: 'Клинок, що знищує демонів',
+        origTitle: 'Kimetsu no Yaiba',
+        year: 2024,
+        status: 'Виходить',
+        rating: 8.8,
+        episodes: 11,
+        genres: ['Екшн', 'Фентезі', 'Драма'],
+        description: 'Після нападу демонів на свою родину юний Танджіро Камадо стає винищувачем демонів, щоб помститися за близьких і повернути людську подобу своїй молодшій сестрі Недзуко.',
+        gradient: 'from-[#065f46] via-[#18181b] to-[#9f1239]',
+        accentHex: '#e11d48',
+        kanji: '鬼滅の刃',
+        posterUrl: '',
+        mp4Url: SAMPLE_MP4,
+        embedUrl: 'https://www.youtube.com/embed/VQGCKyvzIM4',
+        voices: DEFAULT_VOICES,
+        updatedLabel: 'Тренування Хашіра'
+      },
+      {
+        id: 'smartphone-isekai',
+        title: 'Обертання в іншому світі з мобільним телефоном',
+        origTitle: 'Isekai wa Smartphone to Tomo ni.',
+        year: 2023,
+        status: 'Завершено',
+        rating: 7.4,
+        episodes: 12,
+        genres: ['Ісекай', 'Фентезі', 'Комедія', 'Романтика'],
+        description: 'Через випадкову помилку Бога Тоя Мочідзукі опиняється у фентезійному світі. Як вибачення він отримує підсилені здібності та... власний смартфон, який дивом працює в магічному світі.',
+        gradient: 'from-[#1d4ed8] via-[#312e81] to-[#0f172a]',
+        accentHex: '#60a5fa',
+        kanji: '異世界スマホ',
+        posterUrl: '',
+        mp4Url: SAMPLE_MP4,
+        embedUrl: 'https://www.youtube.com/embed/qM8L2rM0Q7c',
+        voices: DEFAULT_VOICES,
+        updatedLabel: '12 серій'
+      }
+    ];
+
+    const ALL_GENRES = ['Усі', 'Ісекай', 'Екшн', 'Фентезі', 'Романтика', 'Пригоди', 'Комедія', 'Драма'];
+    const STATUS_LIST = [
+      { key: 'watching', label: 'Дивлюся', color: 'emerald' },
+      { key: 'planned', label: 'В планах', color: 'sky' },
+      { key: 'completed', label: 'Переглянуто', color: 'amber' },
+      { key: 'dropped', label: 'Кинув', color: 'zinc' }
+    ];
+
+    // =========================================================================
+    // STATE & LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY_ANIME = 'neko_anime_catalog_v1';
+    const STORAGE_KEY_USER = 'neko_anime_user_v1';
+
+    let animeList = [];
+    let userData = {}; // { [id]: { status, rating, note, watchedEps: [], lastEp: 1, lastVoice: '' } }
+
+    let currentTab = 'home';
+    let currentListFilter = 'all';
+    let searchQuery = '';
+    let filterGenre = 'Усі';
+    let filterYear = 'Усі';
+    let filterStatus = 'Усі';
+    let filterSort = 'rating';
+
+    // Watch modal state
+    let activeAnimeId = null;
+    let activeEpisode = 1;
+    let activePlayerMode = 'iframe'; // 'html5' | 'iframe'
+    let activeCustomSrc = null;
+
+    function loadState() {
+      try {
+        const savedAnime = localStorage.getItem(STORAGE_KEY_ANIME);
+        animeList = savedAnime ? JSON.parse(savedAnime) : [...SEED_ANIME];
+        if (!Array.isArray(animeList) || animeList.length === 0) animeList = [...SEED_ANIME];
+      } catch {
+        animeList = [...SEED_ANIME];
+      }
+      try {
+        const savedUser = localStorage.getItem(STORAGE_KEY_USER);
+        userData = savedUser ? JSON.parse(savedUser) : {};
+      } catch {
+        userData = {};
+      }
+    }
+
+    function saveAnimeList() {
+      try { localStorage.setItem(STORAGE_KEY_ANIME, JSON.stringify(animeList)); } catch {}
+    }
+    function saveUserData() {
+      try { localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(userData)); } catch {}
+    }
+    function getUserEntry(id) {
+      if (!userData[id]) {
+        userData[id] = { status: null, rating: 0, note: '', watchedEps: [], lastEp: 1, lastVoice: '' };
+      }
+      return userData[id];
+    }
+
+    function resetLocalData() {
+      localStorage.removeItem(STORAGE_KEY_ANIME);
+      localStorage.removeItem(STORAGE_KEY_USER);
+      loadState();
+      renderApp();
+      showToast('Базу даних скинуто до початкового стану');
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const accent = type === 'error' ? 'border-rose-500 bg-rose-950/90' : 'border-emerald-500/50 bg-[#1a1a24]/95';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border ${accent} text-sm font-medium text-white shadow-2xl animate-fade-in`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function buildPosterHTML(anime, extraClass = '') {
+      if (anime.posterUrl && anime.posterUrl.trim().length > 5) {
+        return `
+          <div class="relative w-full h-full bg-[#18181f] ${extraClass}">
+            <img src="${escapeHtml(anime.posterUrl)}" alt="${escapeHtml(anime.title)}"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                 class="w-full h-full object-cover" />
+            <div style="display:none" class="w-full h-full bg-gradient-to-br ${anime.gradient} flex-col justify-between p-4">
+              <span class="text-[11px] font-bold tracking-widest uppercase text-white/60">Neko Anime</span>
+              <div class="text-right text-2xl font-black text-white/15 select-none leading-none">${escapeHtml(anime.kanji || 'アニメ')}</div>
+              <div>
+                <p class="text-sm font-extrabold text-white leading-tight line-clamp-2">${escapeHtml(anime.title)}</p>
+              </div>
+            </div>
+          </div>`;
+      }
+      return `
+        <div class="relative w-full h-full bg-gradient-to-br ${anime.gradient} flex flex-col justify-between p-4 overflow-hidden ${extraClass}">
+          <!-- Decorative rings -->
+          <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full border border-white/10"></div>
+          <div class="absolute top-6 -left-8 w-24 h-24 rounded-full bg-white/5 blur-xl"></div>
+          <div class="relative z-10 flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-white/70">${escapeHtml(anime.year)}</span>
+            <span class="px-1.5 py-0.5 rounded bg-black/40 text-[10px] font-bold text-amber-400">★ ${anime.rating}</span>
+          </div>
+          <div class="relative z-10 my-auto text-center select-none pointer-events-none">
+            <span class="text-3xl sm:text-4xl font-black tracking-tight text-white/15 drop-shadow">${escapeHtml(anime.kanji || 'アニメ')}</span>
+          </div>
+          <div class="relative z-10">
+            <p class="text-xs sm:text-sm font-extrabold text-white leading-snug drop-shadow line-clamp-2">${escapeHtml(anime.title)}</p>
+            <p class="text-[10px] text-white/65 truncate mt-0.5">${escapeHtml((anime.genres || []).slice(0, 2).join(' • '))}</p>
+          </div>
+        </div>`;
+    }
+
+    function getStatusMeta(statusKey) {
+      return STATUS_LIST.find(s => s.key === statusKey) || null;
+    }
+
+    function getStatusPillClass(statusKey) {
+      switch (statusKey) {
+        case 'watching': return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+        case 'planned': return 'bg-sky-500/20 text-sky-300 border-sky-500/40';
+        case 'completed': return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+        case 'dropped': return 'bg-zinc-600/30 text-zinc-300 border-zinc-500/40';
+        default: return 'bg-[#22222c] text-zinc-300 border-[#2f2f3c]';
+      }
+    }
+
+    // =========================================================================
+    // NAVIGATION & SEARCH
+    // =========================================================================
+    function switchTab(tab) {
+      currentTab = tab;
+      updateNavUI();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavUI() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === currentTab;
+        btn.className = active
+          ? 'nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-rose-600/15 text-rose-400 border border-rose-500/30 transition'
+          : 'nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-zinc-300 hover:text-white hover:bg-[#1f1f29] border border-transparent transition';
+      });
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        const active = btn.dataset.nav === currentTab;
+        btn.className = active
+          ? 'nav-btn-mobile flex-1 py-1.5 rounded-lg text-xs font-semibold text-center bg-rose-600/20 text-rose-400 transition'
+          : 'nav-btn-mobile flex-1 py-1.5 rounded-lg text-xs font-medium text-center text-zinc-400 hover:text-white transition';
+      });
+    }
+
+    function handleSearchInput(val) {
+      searchQuery = val.trim().toLowerCase();
+      if (searchQuery && currentTab !== 'catalog') {
+        currentTab = 'catalog';
+        updateNavUI();
+      }
+      renderApp();
+    }
+
+    // =========================================================================
+    // RENDER VIEWS
+    // =========================================================================
+    function renderApp() {
+      const container = document.getElementById('app-content');
+      if (currentTab === 'home') {
+        container.innerHTML = renderHomeView();
+      } else if (currentTab === 'catalog') {
+        container.innerHTML = renderCatalogView();
+      } else if (currentTab === 'lists') {
+        container.innerHTML = renderListsView();
+      }
+    }
+
+    function renderAnimeCard(anime) {
+      const u = userData[anime.id];
+      const statusMeta = u && u.status ? getStatusMeta(u.status) : null;
+      return `
+        <article onclick="openWatchModal('${anime.id}')" class="group cursor-pointer bg-[#18181f] hover:bg-[#202029] border border-[#272732] hover:border-rose-500/50 rounded-2xl overflow-hidden transition duration-200 hover:-translate-y-1 flex flex-col shadow-lg">
+          <div class="relative aspect-[2/3] overflow-hidden poster-shine">
+            ${buildPosterHTML(anime, 'group-hover:scale-105 transition duration-500')}
+            ${statusMeta ? `
+              <span class="absolute top-2.5 left-2.5 z-20 px-2 py-0.5 rounded-md text-[10px] font-bold border backdrop-blur-md ${getStatusPillClass(statusMeta.key)}">
+                ${statusMeta.label}
+              </span>` : ''}
+            <span class="absolute bottom-2.5 right-2.5 z-20 w-9 h-9 rounded-full bg-rose-600/90 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100 transition shadow-lg">
+              <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </span>
+          </div>
+          <div class="p-3.5 flex-1 flex flex-col justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-white group-hover:text-rose-400 transition line-clamp-2 leading-snug">${escapeHtml(anime.title)}</h3>
+              <p class="text-[11px] text-zinc-400 mt-1 truncate">${escapeHtml(anime.origTitle || '')}</p>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-zinc-400 pt-2 border-t border-[#272732]/80">
+              <span>${anime.episodes} сер.</span>
+              <span class="${anime.status === 'Виходить' ? 'text-emerald-400' : 'text-zinc-400'} font-medium">${escapeHtml(anime.status)}</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderHomeView() {
+      const hero = animeList[0];
+      const uHero = getUserEntry(hero.id);
+      const isBookmarked = Boolean(uHero.status);
+
+      return `
+        <div class="space-y-10 animate-fade-in">
+          <!-- Hero Banner -->
+          <section class="relative rounded-3xl overflow-hidden border border-[#272732] bg-[#14141c] shadow-2xl">
+            <div class="absolute inset-0 bg-gradient-to-r ${hero.gradient} opacity-60"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0f0f13] via-[#0f0f13]/65 to-transparent"></div>
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 sm:p-10 items-center">
+              <div class="lg:col-span-8 space-y-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-600/20 border border-rose-500/40 text-rose-300 text-xs font-semibold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
+                  Рекомендовано для тебе
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">${escapeHtml(hero.title)}</h1>
+                <p class="text-sm text-zinc-300/90 font-medium">${escapeHtml(hero.origTitle)} • ${hero.year} • ${hero.episodes} серій • ★ ${hero.rating}</p>
+                <div class="flex flex-wrap gap-2">
+                  ${(hero.genres || []).map(g => `<span class="px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-md text-xs font-medium text-zinc-100">${escapeHtml(g)}</span>`).join('')}
+                </div>
+                <p class="text-sm sm:text-base text-zinc-200/90 max-w-2xl leading-relaxed line-clamp-3">${escapeHtml(hero.description)}</p>
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                  <button onclick="openWatchModal('${hero.id}')" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-bold text-sm shadow-xl shadow-rose-900/40 transition">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    Дивитися зараз
+                  </button>
+                  <button onclick="quickBookmark('${hero.id}')" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#18181f]/90 hover:bg-[#24242f] border border-[#3a3a4a] text-zinc-100 font-semibold text-sm transition">
+                    <svg class="w-4 h-4 ${isBookmarked ? 'text-rose-500 fill-rose-500' : 'text-zinc-300'}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                    </svg>
+                    ${isBookmarked ? 'В закладках' : 'В закладки'}
+                  </button>
+                </div>
+              </div>
+              <div class="hidden lg:flex lg:col-span-4 justify-end">
+                <div onclick="openWatchModal('${hero.id}')" class="w-60 aspect-[2/3] rounded-2xl overflow-hidden border border-white/15 shadow-2xl cursor-pointer hover:scale-[1.03] transition">
+                  ${buildPosterHTML(hero)}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Latest Updates Grid -->
+          <section class="space-y-4">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Останні оновлення / Релізи</h2>
+                <p class="text-xs sm:text-sm text-zinc-400">Обери тайтл, щоб запустити плеєр, змінити озвучку або відмітити серії</p>
+              </div>
+              <button onclick="switchTab('catalog')" class="shrink-0 text-sm font-semibold text-rose-400 hover:text-rose-300 transition">
+                Увесь каталог →
+              </button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+              ${animeList.map(renderAnimeCard).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderCatalogView() {
+      const years = ['Усі', ...Array.from(new Set(animeList.map(a => String(a.year)))).sort((a, b) => b - a)];
+
+      let filtered = animeList.filter(a => {
+        const matchesSearch = !searchQuery ||
+          a.title.toLowerCase().includes(searchQuery) ||
+          (a.origTitle || '').toLowerCase().includes(searchQuery) ||
+          (a.genres || []).some(g => g.toLowerCase().includes(searchQuery));
+        const matchesGenre = filterGenre === 'Усі' || (a.genres || []).includes(filterGenre);
+        const matchesYear = filterYear === 'Усі' || String(a.year) === filterYear;
+        const matchesStatus = filterStatus === 'Усі' || a.status === filterStatus;
+        return matchesSearch && matchesGenre && matchesYear && matchesStatus;
+      });
+
+      if (filterSort === 'rating') filtered.sort((a, b) => b.rating - a.rating);
+      if (filterSort === 'year') filtered.sort((a, b) => b.year - a.year);
+      if (filterSort === 'title') filtered.sort((a, b) => a.title.localeCompare(b.title, 'uk'));
+
+      return `
+        <div class="space-y-6 animate-fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-black text-white">Каталог аніме</h1>
+              <p class="text-sm text-zinc-400 mt-1">Знайдено тайтлів: <b class="text-white">${filtered.length}</b></p>
+            </div>
+          </div>
+
+          <!-- Filters Panel -->
+          <div class="bg-[#18181f] border border-[#272732] rounded-2xl p-4 space-y-4">
+            <!-- Genre Pills -->
+            <div class="flex flex-wrap gap-2">
+              ${ALL_GENRES.map(g => `
+                <button onclick="filterGenre='${g}'; renderApp();" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${filterGenre === g ? 'bg-rose-600 text-white shadow-md shadow-rose-900/30' : 'bg-[#23232f] text-zinc-300 hover:bg-[#2d2d3b]'}">
+                  ${g}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Select Filters -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#272732]">
+              <select onchange="filterYear=this.value; renderApp();" class="px-3 py-2 rounded-xl bg-[#0f0f13] border border-[#272732] text-sm text-zinc-200 focus:outline-none focus:border-rose-500">
+                ${years.map(y => `<option value="${y}" ${filterYear === y ? 'selected' : ''}>Рік: ${y}</option>`).join('')}
+              </select>
+              <select onchange="filterStatus=this.value; renderApp();" class="px-3 py-2 rounded-xl bg-[#0f0f13] border border-[#272732] text-sm text-zinc-200 focus:outline-none focus:border-rose-500">
+                <option value="Усі" ${filterStatus === 'Усі' ? 'selected' : ''}>Статус: Усі</option>
+                <option value="Виходить" ${filterStatus === 'Виходить' ? 'selected' : ''}>Виходить</option>
+                <option value="Завершено" ${filterStatus === 'Завершено' ? 'selected' : ''}>Завершено</option>
+              </select>
+              <select onchange="filterSort=this.value; renderApp();" class="px-3 py-2 rounded-xl bg-[#0f0f13] border border-[#272732] text-sm text-zinc-200 focus:outline-none focus:border-rose-500">
+                <option value="rating" ${filterSort === 'rating' ? 'selected' : ''}>Сортування: За рейтингом</option>
+                <option value="year" ${filterSort === 'year' ? 'selected' : ''}>Сортування: За роком</option>
+                <option value="title" ${filterSort === 'title' ? 'selected' : ''}>Сортування: За назвою</option>
+              </select>
+            </div>
+          </div>
+
+          ${filtered.length > 0 ? `
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+              ${filtered.map(renderAnimeCard).join('')}
+            </div>
+          ` : `
+            <div class="py-16 text-center bg-[#18181f] border border-[#272732] rounded-2xl">
+              <p class="text-lg font-bold text-white">Нічого не знайдено</p>
+              <p class="text-sm text-zinc-400 mt-1">Спробуй змінити фільтри або пошуковий запит</p>
+              <button onclick="searchQuery=''; document.getElementById('global-search').value=''; filterGenre='Усі'; filterYear='Усі'; filterStatus='Усі'; renderApp();" class="mt-4 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-sm font-semibold text-white transition">
+                Скинути фільтри
+              </button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderListsView() {
+      const counts = { all: 0, watching: 0, planned: 0, completed: 0, dropped: 0 };
+      const withStatus = animeList.filter(a => {
+        const u = userData[a.id];
+        if (u && u.status) {
+          counts.all++;
+          counts[u.status] = (counts[u.status] || 0) + 1;
+          return true;
+        }
+        return false;
+      });
+
+      const shown = currentListFilter === 'all'
+        ? withStatus
+        : withStatus.filter(a => userData[a.id]?.status === currentListFilter);
+
+      const tabs = [
+        { key: 'all', label: 'Усі', count: counts.all },
+        { key: 'watching', label: 'Дивлюся', count: counts.watching },
+        { key: 'planned', label: 'В планах', count: counts.planned },
+        { key: 'completed', label: 'Переглянуто', count: counts.completed },
+        { key: 'dropped', label: 'Кинув', count: counts.dropped }
+      ];
+
+      return `
+        <div class="space-y-6 animate-fade-in">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-black text-white">Мої списки</h1>
+            <p class="text-sm text-zinc-400 mt-1">Усе, що ти додав у закладки, оцінив чи почав дивитися</p>
+          </div>
+
+          <!-- Stats Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            ${tabs.map(t => `
+              <button onclick="currentListFilter='${t.key}'; renderApp();" class="p-3.5 rounded-2xl border text-left transition ${currentListFilter === t.key ? 'bg-rose-600/15 border-rose-500/60' : 'bg-[#18181f] border-[#272732] hover:bg-[#202029]'}">
+                <p class="text-xs font-medium ${currentListFilter === t.key ? 'text-rose-300' : 'text-zinc-400'}">${t.label}</p>
+                <p class="text-2xl font-black text-white mt-1">${t.count}</p>
+              </button>
+            `).join('')}
+          </div>
+
+          ${shown.length > 0 ? `
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+              ${shown.map(renderAnimeCard).join('')}
+            </div>
+          ` : `
+            <div class="py-16 text-center bg-[#18181f] border border-[#272732] rounded-2xl space-y-2">
+              <p class="text-lg font-bold text-white">Тут поки порожньо</p>
+              <p class="text-sm text-zinc-400">Відкрий будь-яке аніме та обери статус «Дивлюся», «В планах» або «Переглянуто».</p>
+              <button onclick="switchTab('catalog')" class="mt-3 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-sm font-semibold text-white transition">
+                Перейти до каталогу
+              </button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // WATCH MODAL & PLAYER LOGIC
+    // =========================================================================
+    function openWatchModal(id) {
+      const anime = animeList.find(a => a.id === id);
+      if (!anime) return;
+
+      activeAnimeId = id;
+      activeCustomSrc = null;
+      const u = getUserEntry(id);
+      activeEpisode = Math.min(Math.max(u.lastEp || 1, 1), anime.episodes || 1);
+      activePlayerMode = anime.embedUrl ? 'iframe' : 'html5';
+
+      document.getElementById('wm-title').textContent = anime.title;
+      document.getElementById('wm-orig').textContent = anime.origTitle || '';
+      document.getElementById('wm-rating').textContent = `★ ${anime.rating}`;
+      document.getElementById('wm-year').textContent = `${anime.year} рік`;
+      document.getElementById('wm-eps-count').textContent = `${anime.episodes} серій`;
+      document.getElementById('wm-desc').textContent = anime.description || 'Опис відсутній.';
+      document.getElementById('wm-notes').value = u.note || '';
+
+      const stBadge = document.getElementById('wm-status-badge');
+      stBadge.textContent = anime.status;
+      stBadge.className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${anime.status === 'Виходить' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-[#23232f] text-zinc-300'}`;
+
+      document.getElementById('wm-genres').innerHTML = (anime.genres || [])
+        .map(g => `<span class="px-2.5 py-1 rounded-lg bg-[#23232f] text-xs font-medium text-zinc-200">${escapeHtml(g)}</span>`)
+        .join('');
+
+      document.getElementById('wm-poster').innerHTML = buildPosterHTML(anime);
+
+      // Voices
+      const voices = anime.voices && anime.voices.length ? anime.voices : DEFAULT_VOICES;
+      const voiceSel = document.getElementById('wm-voice');
+      voiceSel.innerHTML = voices.map(v => `<option value="${escapeHtml(v)}" ${u.lastVoice === v ? 'selected' : ''}>${escapeHtml(v)}</option>`).join('');
+
+      document.getElementById('custom-link-box').classList.add('hidden');
+      document.getElementById('watch-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+
+      renderWatchStatusAndRating();
+      renderEpisodesGrid();
+      renderPlayerStage();
+    }
+
+    function closeWatchModal() {
+      document.getElementById('watch-modal').classList.add('hidden');
+      document.getElementById('player-stage').innerHTML = '';
+      document.body.style.overflow = '';
+      activeAnimeId = null;
+      renderApp();
+    }
+
+    function openRandomAnime() {
+      const idx = Math.floor(Math.random() * animeList.length);
+      openWatchModal(animeList[idx].id);
+    }
+
+    function quickBookmark(id) {
+      const u = getUserEntry(id);
+      if (u.status) {
+        u.status = null;
+        showToast('Видалено із закладок');
+      } else {
+        u.status = 'planned';
+        showToast('Додано у «В планах»');
+      }
+      saveUserData();
+      renderApp();
+    }
+
+    function setPlayerMode(mode) {
+      activePlayerMode = mode;
+      activeCustomSrc = null;
+      renderPlayerStage();
+    }
+
+    function toggleCustomInput() {
+      document.getElementById('custom-link-box').classList.toggle('hidden');
+    }
+
+    function applyCustomVideo() {
+      const raw = document.getElementById('custom-video-input').value.trim();
+      if (!raw) {
+        showToast('Спочатку встав посилання або embed-код', 'error');
+        return;
+      }
+      // Extract src if user pasted full <iframe> tag
+      const iframeMatch = raw.match(/src=["']([^"']+)["']/i);
+      const url = iframeMatch ? iframeMatch[1] : raw;
+      activeCustomSrc = url;
+      activePlayerMode = /\.mp4(\?.*)?$/i.test(url) ? 'html5' : 'iframe';
+      renderPlayerStage();
+      showToast('Відео успішно підключено!');
+    }
+
+    function renderPlayerStage() {
+      const anime = animeList.find(a => a.id === activeAnimeId);
+      if (!anime) return;
+
+      const tHtml5 = document.getElementById('tab-html5');
+      const tIframe = document.getElementById('tab-iframe');
+      tHtml5.className = activePlayerMode === 'html5'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-rose-600 text-white transition'
+        : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-zinc-300 hover:text-white transition';
+      tIframe.className = activePlayerMode === 'iframe'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-rose-600 text-white transition'
+        : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-zinc-300 hover:text-white transition';
+
+      const stage = document.getElementById('player-stage');
+
+      if (activePlayerMode === 'html5') {
+        const src = activeCustomSrc || anime.mp4Url || SAMPLE_MP4;
+        stage.innerHTML = `
+          <video controls playsinline class="w-full h-full bg-black" src="${escapeHtml(src)}">
+            Твій браузер не підтримує HTML5 відео.
+          </video>`;
+      } else {
+        const src = activeCustomSrc || anime.embedUrl || 'https://www.youtube.com/embed/I6JIwjWOhnQ';
+        stage.innerHTML = `
+          <iframe src="${escapeHtml(src)}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+      }
+    }
+
+    function renderEpisodesGrid() {
+      const anime = animeList.find(a => a.id === activeAnimeId);
+      if (!anime) return;
+      const u = getUserEntry(activeAnimeId);
+      const total = Math.max(1, Number(anime.episodes) || 1);
+
+      document.getElementById('wm-ep-indicator').textContent = `Серія ${activeEpisode} із ${total}`;
+
+      let html = '';
+      for (let i = 1; i <= total; i++) {
+        const isCurrent = i === activeEpisode;
+        const isWatched = (u.watchedEps || []).includes(i);
+        let cls = 'bg-[#23232f] text-zinc-300 hover:bg-[#2f2f3f] border-[#2f2f3d]';
+        if (isWatched) cls = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40';
+        if (isCurrent) cls = 'bg-rose-600 text-white border-rose-500 shadow-lg shadow-rose-900/40';
+        html += `<button onclick="selectEpisode(${i})" class="min-w-[42px] h-9 px-2.5 rounded-lg border text-xs font-bold transition ${cls}">${i}</button>`;
+      }
+      document.getElementById('wm-episodes').innerHTML = html;
+    }
+
+    function selectEpisode(num) {
+      const anime = animeList.find(a => a.id === activeAnimeId);
+      if (!anime) return;
+      activeEpisode = num;
+      const u = getUserEntry(activeAnimeId);
+      u.lastEp = num;
+      if (!u.watchedEps.includes(num)) u.watchedEps.push(num);
+      saveUserData();
+      renderEpisodesGrid();
+      renderPlayerStage();
+      showToast(`Обрано серію ${num}`);
+    }
+
+    function stepEpisode(delta) {
+      const anime = animeList.find(a => a.id === activeAnimeId);
+      if (!anime) return;
+      const next = Math.min(Math.max(activeEpisode + delta, 1), anime.episodes || 1);
+      if (next !== activeEpisode) selectEpisode(next);
+    }
+
+    function changeVoice(voice) {
+      const u = getUserEntry(activeAnimeId);
+      u.lastVoice = voice;
+      saveUserData();
+      showToast(`Озвучку змінено: ${voice}`);
+    }
+
+    function renderWatchStatusAndRating() {
+      const u = getUserEntry(activeAnimeId);
+      document.getElementById('wm-status-buttons').innerHTML = STATUS_LIST.map(s => {
+        const active = u.status === s.key;
+        return `
+          <button onclick="setUserStatus('${s.key}')" class="px-3 py-2 rounded-xl border text-xs font-semibold transition ${active ? getStatusPillClass(s.key) + ' ring-1 ring-white/20' : 'bg-[#0f0f13] border-[#272732] text-zinc-400 hover:text-white hover:border-zinc-500'}">
+            ${s.label}
+          </button>`;
+      }).join('');
+
+      document.getElementById('wm-user-rating-label').textContent = u.rating > 0 ? `${u.rating} / 10` : '— / 10';
+      let starsHtml = '';
+      for (let i = 1; i <= 10; i++) {
+        const filled = i <= u.rating;
+        starsHtml += `
+          <button onclick="setUserRating(${i})" title="Оцінка ${i}" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition ${filled ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40' : 'bg-[#0f0f13] text-zinc-500 hover:text-zinc-200 border border-[#272732]'}">
+            ${i}
+          </button>`;
+      }
+      document.getElementById('wm-rating-stars').innerHTML = starsHtml;
+    }
+
+    function setUserStatus(statusKey) {
+      const u = getUserEntry(activeAnimeId);
+      u.status = u.status === statusKey ? null : statusKey;
+      saveUserData();
+      renderWatchStatusAndRating();
+      const meta = getStatusMeta(u.status);
+      showToast(meta ? `Статус: ${meta.label}` : 'Статус прибрано');
+    }
+
+    function setUserRating(val) {
+      const u = getUserEntry(activeAnimeId);
+      u.rating = u.rating === val ? 0 : val;
+      saveUserData();
+      renderWatchStatusAndRating();
+      showToast(u.rating ? `Твоя оцінка: ${u.rating}/10` : 'Оцінку прибрано');
+    }
+
+    function saveNote(text) {
+      const u = getUserEntry(activeAnimeId);
+      u.note = text;
+      saveUserData();
+    }
+
+    // =========================================================================
+    // ADD ANIME & GUIDE MODALS
+    // =========================================================================
+    function openAddModal() {
+      document.getElementById('add-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeAddModal() {
+      document.getElementById('add-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+    function openGuideModal() {
+      document.getElementById('guide-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeGuideModal() {
+      document.getElementById('guide-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function submitNewAnime(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const title = String(fd.get('title') || '').trim();
+      const videoUrl = String(fd.get('videoUrl') || '').trim();
+      const isMp4 = /\.mp4(\?.*)?$/i.test(videoUrl);
+
+      const gradients = [
+        'from-[#7f1d1d] via-[#18181b] to-[#0f172a]',
+        'from-[#4c1d95] via-[#1e1b4b] to-[#831843]',
+        'from-[#0f766e] via-[#0f172a] to-[#1e293b]',
+        'from-[#b45309] via-[#18181b] to-[#3f1d2e]'
+      ];
+
+      const newAnime = {
+        id: 'custom-' + Date.now(),
+        title,
+        origTitle: String(fd.get('origTitle') || '').trim(),
+        year: Number(fd.get('year')) || 2025,
+        episodes: Math.max(1, Number(fd.get('episodes')) || 12),
+        status: String(fd.get('status') || 'Виходить'),
+        rating: 8.5,
+        genres: String(fd.get('genres') || 'Фентезі').split(',').map(s => s.trim()).filter(Boolean),
+        voices: [String(fd.get('voice') || 'Українська (Amanogawa)'), ...DEFAULT_VOICES.slice(1)],
+        posterUrl: String(fd.get('posterUrl') || '').trim(),
+        mp4Url: isMp4 ? videoUrl : SAMPLE_MP4,
+        embedUrl: !isMp4 && videoUrl ? videoUrl : 'https://www.youtube.com/embed/I6JIwjWOhnQ',
+        description: String(fd.get('description') || 'Додано користувачем у власний каталог Neko Anime.').trim(),
+        gradient: gradients[Math.floor(Math.random() * gradients.length)],
+        kanji: '新作'
+      };
+
+      animeList.unshift(newAnime);
+      saveAnimeList();
+      e.target.reset();
+      closeAddModal();
+      renderApp();
+      showToast(`Тайтл «${title}» додано до каталогу!`);
+    }
+
+    // Close modals on Escape key
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (!document.getElementById('watch-modal').classList.contains('hidden')) closeWatchModal();
+        if (!document.getElementById('add-modal').classList.contains('hidden')) closeAddModal();
+        if (!document.getElementById('guide-modal').classList.contains('hidden')) closeGuideModal();
+      }
+    });
+
+    // Init
+    loadState();
+    updateNavUI();
+    renderApp();
+  </script>
+</body>
+</html>
