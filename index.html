@@ -3,18 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Neko Anime — Твій особистий аніме-портал</title>
+  <title>Neko Anime — Особистий аніме-портал</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
     :root {
       --bg: #0f0f13;
       --surface: #181820;
-      --surface-2: #22222e;
       --accent: #e11d48;
-      --accent-hover: #be123c;
       --text: #f4f4f5;
-      --muted: #a1a1aa;
     }
     body {
       background-color: var(--bg);
@@ -22,7 +19,7 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     .glass {
-      background: rgba(24, 24, 32, 0.85);
+      background: rgba(24, 24, 32, 0.88);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
@@ -44,7 +41,7 @@
 
   <!-- Шапка -->
   <header class="glass sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 cursor-pointer" onclick="showCatalog()">
         <div class="w-10 h-10 rounded-xl bg-rose-600 flex items-center justify-center font-black text-xl shadow-lg shadow-rose-900/40">
           N
@@ -53,23 +50,28 @@
           <h1 class="text-xl font-extrabold tracking-tight leading-none">
             Neko <span class="text-rose-500">Anime</span>
           </h1>
-          <p class="text-[11px] text-zinc-400">Особистий аніме-портал</p>
+          <p id="roleBadge" class="text-[11px] text-zinc-400">Гість (тільки перегляд)</p>
         </div>
       </div>
 
       <!-- Пошук -->
-      <div class="hidden md:flex flex-1 max-w-md relative">
+      <div class="hidden md:flex flex-1 max-w-md">
         <input id="searchInput" type="text" placeholder="Пошук аніме за назвою або жанром..."
           oninput="renderCatalog()"
           class="w-full bg-zinc-900/90 border border-zinc-800 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-rose-500 transition" />
       </div>
 
       <!-- Дії -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <button onclick="openAddModal()"
-          class="bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl transition flex items-center gap-1.5 shadow-lg shadow-rose-900/30">
+      <div class="flex items-center gap-2">
+        <button id="addAnimeBtn" onclick="openAddModal()"
+          class="hidden bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl transition items-center gap-1.5">
           <span>+</span>
           <span class="hidden sm:inline">Додати аніме</span>
+        </button>
+
+        <button id="adminAuthBtn" onclick="handleAdminButton()"
+          class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs sm:text-sm font-medium px-3 py-2 rounded-xl transition">
+          Увійти як адмін
         </button>
 
         <button onclick="openProfileModal()"
@@ -94,9 +96,8 @@
   <!-- Основний контент -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
 
-    <!-- ВИГЛЯД 1: КАТАЛОГ -->
+    <!-- КАТАЛОГ -->
     <section id="catalogView">
-      <!-- Фільтри -->
       <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div class="flex flex-wrap gap-2">
           <button onclick="setFilter('all')" data-filter="all" class="filter-btn bg-rose-600 text-white px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Усі</button>
@@ -106,12 +107,16 @@
           <button onclick="setFilter('dropped')" data-filter="dropped" class="filter-btn bg-zinc-900 hover:bg-zinc-800 text-zinc-300 px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Кинув</button>
         </div>
 
-        <div class="flex items-center gap-2">
+        <!-- Панель адміна (прихована для гостей) -->
+        <div id="adminToolbar" class="hidden items-center gap-2 flex-wrap">
+          <button onclick="openPinChangeModal()" class="text-xs bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 px-3 py-1.5 rounded-lg text-zinc-200 transition">
+            Змінити PIN
+          </button>
           <button onclick="exportData()" class="text-xs bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 px-3 py-1.5 rounded-lg text-zinc-300 transition">
-            Експорт
+            Експорт JSON
           </button>
           <label class="text-xs bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 px-3 py-1.5 rounded-lg text-zinc-300 transition cursor-pointer">
-            Імпорт
+            Імпорт JSON
             <input type="file" accept=".json" class="hidden" onchange="importData(event)" />
           </label>
           <button onclick="clearAllAnime()" class="text-xs bg-zinc-900 hover:bg-rose-950/60 border border-zinc-800 hover:border-rose-800 px-3 py-1.5 rounded-lg text-rose-400 transition">
@@ -120,35 +125,32 @@
         </div>
       </div>
 
-      <!-- Сітка карток -->
       <div id="animeGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
 
-      <!-- Порожній стан -->
       <div id="emptyState" class="hidden text-center py-20 px-4 border border-dashed border-zinc-800 rounded-2xl bg-zinc-900/30">
         <div class="text-5xl mb-3">🐾</div>
-        <h2 class="text-xl font-bold mb-2">Твій каталог поки порожній</h2>
-        <p class="text-zinc-400 text-sm max-w-md mx-auto mb-6">
-          Натисни кнопку нижче, щоб додати перше аніме, вставити обкладинку (або аватарку з пристрою) та додати серії з YouTube або відеофайлу.
+        <h2 class="text-xl font-bold mb-2">Каталог поки порожній</h2>
+        <p id="emptyHint" class="text-zinc-400 text-sm max-w-md mx-auto mb-6">
+          Увійди як адміністратор, щоб додавати аніме, постери та серії.
         </p>
-        <button onclick="openAddModal()" class="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-6 py-2.5 rounded-xl transition">
+        <button id="emptyAddBtn" onclick="openAddModal()" class="hidden bg-rose-600 hover:bg-rose-700 text-white font-semibold px-6 py-2.5 rounded-xl transition">
           + Додати перше аніме
         </button>
       </div>
     </section>
 
-    <!-- ВИГЛЯД 2: СТОРІНКА АНІМЕ + ПЛЕЄР -->
+    <!-- СТОРІНКА АНІМЕ + ПЛЕЄР -->
     <section id="detailView" class="hidden">
       <button onclick="showCatalog()" class="mb-4 text-sm text-zinc-400 hover:text-white flex items-center gap-1.5 transition">
         ← Назад до каталогу
       </button>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-        <!-- Постер -->
         <div class="lg:col-span-1">
-          <div class="rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800 aspect-[3/4] relative">
+          <div class="rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800 aspect-[3/4]">
             <img id="detailPoster" src="" alt="Poster" class="w-full h-full object-cover" />
           </div>
-          <div class="grid grid-cols-2 gap-2 mt-3">
+          <div id="detailAdminActions" class="hidden grid-cols-2 gap-2 mt-3">
             <button onclick="openEditModal(currentAnimeId)" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 py-2 rounded-xl text-sm font-medium transition">
               Редагувати
             </button>
@@ -158,7 +160,6 @@
           </div>
         </div>
 
-        <!-- Інформація -->
         <div class="lg:col-span-2 flex flex-col gap-4">
           <div>
             <h2 id="detailTitle" class="text-2xl sm:text-3xl font-extrabold mb-2"></h2>
@@ -170,7 +171,6 @@
 
           <p id="detailDesc" class="text-zinc-300 text-sm leading-relaxed bg-zinc-900/60 border border-zinc-800 p-4 rounded-xl"></p>
 
-          <!-- Статус і рейтинг -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-zinc-900/60 border border-zinc-800 p-4 rounded-xl">
             <div>
               <label class="text-xs text-zinc-400 block mb-1.5">Статус перегляду</label>
@@ -187,48 +187,46 @@
               <select id="detailRating" onchange="updateAnimeMeta()"
                 class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500">
                 <option value="">Без оцінки</option>
-                <option value="10">10 / 10 — Шедевр</option>
-                <option value="9">9 / 10 — Чудово</option>
-                <option value="8">8 / 10 — Дуже добре</option>
-                <option value="7">7 / 10 — Добре</option>
-                <option value="6">6 / 10 — Непогано</option>
-                <option value="5">5 / 10 — Нормально</option>
-                <option value="4">4 / 10 — Слабо</option>
-                <option value="3">3 / 10 — Погано</option>
-                <option value="2">2 / 10 — Дуже погано</option>
-                <option value="1">1 / 10 — Жах</option>
+                <option value="10">10 / 10</option>
+                <option value="9">9 / 10</option>
+                <option value="8">8 / 10</option>
+                <option value="7">7 / 10</option>
+                <option value="6">6 / 10</option>
+                <option value="5">5 / 10</option>
+                <option value="4">4 / 10</option>
+                <option value="3">3 / 10</option>
+                <option value="2">2 / 10</option>
+                <option value="1">1 / 10</option>
               </select>
             </div>
           </div>
 
-          <!-- Особиста нотатка -->
           <div class="bg-zinc-900/60 border border-zinc-800 p-4 rounded-xl">
             <div class="flex items-center gap-2 mb-2">
               <img id="noteAvatar" src="" alt="" class="w-6 h-6 rounded-md object-cover hidden" />
-              <span id="noteNickname" class="text-xs font-semibold text-zinc-300">Твоя нотатка</span>
+              <span id="noteNickname" class="text-xs font-semibold text-zinc-300">Нотатка</span>
             </div>
-            <textarea id="detailNote" rows="2" placeholder="Запиши враження або на якій хвилині зупинився..."
+            <textarea id="detailNote" rows="2" placeholder="Особиста нотатка..."
               oninput="updateAnimeMeta()"
               class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500"></textarea>
           </div>
         </div>
       </div>
 
-      <!-- БЛОК ПЛЕЄРА -->
+      <!-- ПЛЕЄР -->
       <div class="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-4 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h3 class="text-lg font-bold flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
             Плеєр
           </h3>
-          <span id="playerCurrentLabel" class="text-xs text-zinc-400">Обери або додай серію нижче</span>
+          <span id="playerCurrentLabel" class="text-xs text-zinc-400">Обери серію</span>
         </div>
 
-        <!-- Екран плеєра -->
-        <div id="playerContainer" class="w-full aspect-video bg-black rounded-xl overflow-hidden border border-zinc-800 flex items-center justify-center relative mb-5">
+        <div class="w-full aspect-video bg-black rounded-xl overflow-hidden border border-zinc-800 flex items-center justify-center relative mb-5">
           <div id="playerEmpty" class="text-center px-6">
             <div class="text-4xl mb-2">▶️</div>
-            <p class="text-sm text-zinc-400">Встав посилання з YouTube або `.mp4` / `.m3u8` файл нижче, щоб почати перегляд.</p>
+            <p class="text-sm text-zinc-400">Серії ще не додано або не обрано.</p>
           </div>
           <video id="htmlVideo" class="w-full h-full hidden" controls playsinline></video>
           <iframe id="iframePlayer" class="w-full h-full hidden" frameborder="0"
@@ -236,15 +234,15 @@
             allowfullscreen></iframe>
         </div>
 
-        <!-- Швидке додавання серії -->
-        <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 mb-5">
-          <p class="text-xs font-semibold text-zinc-300 mb-3">Додати нову серію (YouTube / .mp4 / .m3u8 / Google Диск / iframe)</p>
+        <!-- Додавання серії (тільки для адміна) -->
+        <div id="adminEpisodeForm" class="hidden bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 mb-5">
+          <p class="text-xs font-semibold text-zinc-300 mb-3">Додати серію (YouTube / .mp4 / .m3u8 / Google Диск / iframe)</p>
           <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
             <input id="epTitleInput" type="text" placeholder="Назва (напр. Серія 1)"
               class="md:col-span-3 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
             <input id="epDubInput" type="text" placeholder="Озвучка (напр. Укр / Ютуб)"
               class="md:col-span-3 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
-            <input id="epUrlInput" type="text" placeholder="Посилання з YouTube, .mp4, .m3u8 або iframe..."
+            <input id="epUrlInput" type="text" placeholder="Посилання або iframe..."
               class="md:col-span-4 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
             <button onclick="addEpisode()"
               class="md:col-span-2 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold py-2 px-3 rounded-lg transition">
@@ -253,62 +251,83 @@
           </div>
         </div>
 
-        <!-- Перемикач озвучок і список серій -->
         <div class="mb-3 flex flex-wrap items-center gap-2" id="dubTabs"></div>
         <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2" id="episodeList"></div>
       </div>
     </section>
-
   </main>
 
-  <!-- МОДАЛКА: ДОДАТИ / РЕДАГУВАТИ АНІМЕ -->
+  <!-- МОДАЛКА ВХОДУ АДМІНА -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-sm p-6">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold">Вхід адміністратора</h3>
+        <button onclick="closeLoginModal()" class="text-zinc-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-zinc-400 mb-4">За замовчуванням PIN: <span class="text-zinc-200 font-mono">1234</span>. Зміни його після входу.</p>
+      <input id="pinInput" type="password" placeholder="Введи PIN-код"
+        onkeydown="if(event.key==='Enter') verifyAdminPin()"
+        class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm mb-4 focus:outline-none focus:border-rose-500" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closeLoginModal()" class="bg-zinc-800 hover:bg-zinc-700 px-4 py-2 rounded-xl text-sm">Скасувати</button>
+        <button onclick="verifyAdminPin()" class="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-5 py-2 rounded-xl text-sm">Увійти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА ЗМІНИ PIN -->
+  <div id="pinChangeModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-sm p-6">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold">Новий PIN-код адміна</h3>
+        <button onclick="closePinChangeModal()" class="text-zinc-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <input id="newPinInput" type="password" placeholder="Мінімум 4 символи"
+        class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm mb-4 focus:outline-none focus:border-rose-500" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closePinChangeModal()" class="bg-zinc-800 hover:bg-zinc-700 px-4 py-2 rounded-xl text-sm">Скасувати</button>
+        <button onclick="saveNewPin()" class="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-5 py-2 rounded-xl text-sm">Зберегти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА ДОДАТИ / РЕДАГУВАТИ АНІМЕ -->
   <div id="animeModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6">
       <div class="flex items-center justify-between mb-4">
         <h3 id="animeModalTitle" class="text-lg font-bold">Додати нове аніме</h3>
         <button onclick="closeAddModal()" class="text-zinc-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
-
       <div class="space-y-3">
         <div>
           <label class="text-xs text-zinc-400 block mb-1">Назва аніме *</label>
-          <input id="formTitle" type="text" placeholder="Наприклад: Реінкарнація безробітного"
-            class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+          <input id="formTitle" type="text" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
         </div>
-
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="text-xs text-zinc-400 block mb-1">Рік</label>
-            <input id="formYear" type="text" placeholder="2026"
-              class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+            <input id="formYear" type="text" placeholder="2026" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
           </div>
           <div>
             <label class="text-xs text-zinc-400 block mb-1">Жанри</label>
-            <input id="formGenre" type="text" placeholder="Ісекай, Фентезі"
-              class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+            <input id="formGenre" type="text" placeholder="Ісекай, Фентезі" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
           </div>
         </div>
-
         <div>
-          <label class="text-xs text-zinc-400 block mb-1">Обкладинка (URL або завантажити файл)</label>
-          <input id="formPosterUrl" type="text" placeholder="https://..."
-            class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500 mb-2" />
+          <label class="text-xs text-zinc-400 block mb-1">Обкладинка (URL або файл)</label>
+          <input id="formPosterUrl" type="text" placeholder="https://..." class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500 mb-2" />
           <input id="formPosterFile" type="file" accept="image/*" onchange="handleImageFile(event, 'posterPreview', 'formPosterData')"
-            class="w-full text-xs text-zinc-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-200 hover:file:bg-zinc-700" />
+            class="w-full text-xs text-zinc-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-200" />
           <input id="formPosterData" type="hidden" />
           <img id="posterPreview" src="" alt="" class="mt-2 h-24 rounded-lg object-cover hidden border border-zinc-800" />
         </div>
-
         <div>
           <label class="text-xs text-zinc-400 block mb-1">Опис</label>
-          <textarea id="formDesc" rows="3" placeholder="Короткий сюжет аніме..."
-            class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500"></textarea>
+          <textarea id="formDesc" rows="3" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500"></textarea>
         </div>
-
         <div>
           <label class="text-xs text-zinc-400 block mb-1">Статус</label>
-          <select id="formStatus"
-            class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500">
+          <select id="formStatus" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500">
             <option value="watching">Дивлюся</option>
             <option value="planned">У планах</option>
             <option value="completed">Переглянуто</option>
@@ -316,84 +335,148 @@
           </select>
         </div>
       </div>
-
       <div class="flex justify-end gap-2 mt-6">
-        <button onclick="closeAddModal()" class="bg-zinc-800 hover:bg-zinc-700 px-4 py-2 rounded-xl text-sm transition">Скасувати</button>
-        <button onclick="saveAnime()" class="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-5 py-2 rounded-xl text-sm transition">Зберегти</button>
+        <button onclick="closeAddModal()" class="bg-zinc-800 hover:bg-zinc-700 px-4 py-2 rounded-xl text-sm">Скасувати</button>
+        <button onclick="saveAnime()" class="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-5 py-2 rounded-xl text-sm">Зберегти</button>
       </div>
     </div>
   </div>
 
-  <!-- МОДАЛКА: ПРОФІЛЬ І АВАТАРКА -->
+  <!-- МОДАЛКА ПРОФІЛЮ -->
   <div id="profileModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-sm p-6">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold">Твій профіль</h3>
+        <h3 class="text-lg font-bold">Профіль</h3>
         <button onclick="closeProfileModal()" class="text-zinc-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
-
       <div class="space-y-4">
         <div class="flex flex-col items-center gap-2">
           <img id="profilePreview" src="" alt="" class="w-24 h-24 rounded-2xl object-cover border-2 border-rose-500 hidden" />
           <div id="profilePreviewPlaceholder" class="w-24 h-24 rounded-2xl bg-zinc-800 flex items-center justify-center text-3xl">👤</div>
         </div>
-
         <div>
           <label class="text-xs text-zinc-400 block mb-1">Нікнейм</label>
-          <input id="profileNicknameInput" type="text" placeholder="Ivan4ik100"
-            class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+          <input id="profileNicknameInput" type="text" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
         </div>
-
         <div>
           <label class="text-xs text-zinc-400 block mb-1">Аватарка (URL)</label>
-          <input id="profileAvatarUrl" type="text" placeholder="https://..."
-            class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
+          <input id="profileAvatarUrl" type="text" placeholder="https://..." class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-rose-500" />
         </div>
-
         <div>
           <label class="text-xs text-zinc-400 block mb-1">Або завантажити з пристрою</label>
           <input type="file" accept="image/*" onchange="handleImageFile(event, 'profilePreview', 'profileAvatarData')"
-            class="w-full text-xs text-zinc-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-200 hover:file:bg-zinc-700" />
+            class="w-full text-xs text-zinc-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-200" />
           <input id="profileAvatarData" type="hidden" />
         </div>
       </div>
-
       <div class="flex justify-end gap-2 mt-6">
-        <button onclick="closeProfileModal()" class="bg-zinc-800 hover:bg-zinc-700 px-4 py-2 rounded-xl text-sm transition">Скасувати</button>
-        <button onclick="saveProfile()" class="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-5 py-2 rounded-xl text-sm transition">Зберегти</button>
+        <button onclick="closeProfileModal()" class="bg-zinc-800 hover:bg-zinc-700 px-4 py-2 rounded-xl text-sm">Скасувати</button>
+        <button onclick="saveProfile()" class="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-5 py-2 rounded-xl text-sm">Зберегти</button>
       </div>
     </div>
   </div>
 
   <footer class="border-t border-zinc-900 py-4 text-center text-xs text-zinc-500">
-    Neko Anime • Усі дані, аватарки та списки зберігаються локально у твоєму браузері.
+    Neko Anime • Редагування доступне лише адміністратору.
   </footer>
 
   <script>
-    const STORAGE_KEY = 'neko_anime_v2_data';
-    const PROFILE_KEY = 'neko_anime_v2_profile';
+    const STORAGE_KEY = 'neko_anime_v3_data';
+    const PROFILE_KEY = 'neko_anime_v3_profile';
+    const PIN_HASH_KEY = 'neko_anime_v3_pin_hash';
 
     let animeList = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     let profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{"nickname":"Ivan4ik100","avatar":""}');
+    let isAdmin = sessionStorage.getItem('neko_admin_auth') === '1';
     let currentFilter = 'all';
     let currentAnimeId = null;
     let editingAnimeId = null;
     let selectedDub = null;
     let hlsInstance = null;
 
-    const statusLabels = {
-      watching: 'Дивлюся',
-      planned: 'У планах',
-      completed: 'Переглянуто',
-      dropped: 'Кинув'
-    };
-
+    const statusLabels = { watching: 'Дивлюся', planned: 'У планах', completed: 'Переглянуто', dropped: 'Кинув' };
     const statusColors = {
       watching: 'bg-emerald-600/20 text-emerald-400 border-emerald-500/30',
       planned: 'bg-blue-600/20 text-blue-400 border-blue-500/30',
       completed: 'bg-rose-600/20 text-rose-400 border-rose-500/30',
       dropped: 'bg-zinc-700/40 text-zinc-400 border-zinc-600/40'
     };
+
+    async function sha256(text) {
+      const buf = new TextEncoder().encode(text);
+      const hash = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function ensureDefaultPin() {
+      if (!localStorage.getItem(PIN_HASH_KEY)) {
+        localStorage.setItem(PIN_HASH_KEY, await sha256('1234'));
+      }
+    }
+
+    function applyAdminUI() {
+      document.getElementById('roleBadge').textContent = isAdmin ? 'Адміністратор (повний доступ)' : 'Гість (тільки перегляд)';
+      document.getElementById('adminAuthBtn').textContent = isAdmin ? 'Вийти з адміна' : 'Увійти як адмін';
+      document.getElementById('addAnimeBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('addAnimeBtn').classList.toggle('flex', isAdmin);
+      document.getElementById('adminToolbar').classList.toggle('hidden', !isAdmin);
+      document.getElementById('adminToolbar').classList.toggle('flex', isAdmin);
+      document.getElementById('emptyAddBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('emptyHint').textContent = isAdmin
+        ? 'Натисни кнопку нижче, щоб додати перше аніме.'
+        : 'Увійди як адміністратор, щоб додавати аніме, постери та серії.';
+      document.getElementById('detailAdminActions').classList.toggle('hidden', !isAdmin);
+      document.getElementById('detailAdminActions').classList.toggle('grid', isAdmin);
+      document.getElementById('adminEpisodeForm').classList.toggle('hidden', !isAdmin);
+      if (currentAnimeId) renderEpisodes();
+    }
+
+    function handleAdminButton() {
+      if (isAdmin) {
+        isAdmin = false;
+        sessionStorage.removeItem('neko_admin_auth');
+        applyAdminUI();
+      } else {
+        document.getElementById('pinInput').value = '';
+        document.getElementById('loginModal').classList.remove('hidden');
+      }
+    }
+
+    function closeLoginModal() {
+      document.getElementById('loginModal').classList.add('hidden');
+    }
+
+    async function verifyAdminPin() {
+      const pin = document.getElementById('pinInput').value;
+      const savedHash = localStorage.getItem(PIN_HASH_KEY);
+      if ((await sha256(pin)) === savedHash) {
+        isAdmin = true;
+        sessionStorage.setItem('neko_admin_auth', '1');
+        closeLoginModal();
+        applyAdminUI();
+      } else {
+        alert('Невірний PIN-код.');
+      }
+    }
+
+    function openPinChangeModal() {
+      if (!isAdmin) return;
+      document.getElementById('newPinInput').value = '';
+      document.getElementById('pinChangeModal').classList.remove('hidden');
+    }
+
+    function closePinChangeModal() {
+      document.getElementById('pinChangeModal').classList.add('hidden');
+    }
+
+    async function saveNewPin() {
+      if (!isAdmin) return;
+      const nextPin = document.getElementById('newPinInput').value.trim();
+      if (nextPin.length < 4) return alert('PIN має містити щонайменше 4 символи.');
+      localStorage.setItem(PIN_HASH_KEY, await sha256(nextPin));
+      closePinChangeModal();
+      alert('PIN-код оновлено.');
+    }
 
     function saveStorage() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(animeList));
@@ -407,30 +490,23 @@
       const nNick = document.getElementById('noteNickname');
 
       hNick.textContent = profile.nickname || 'Профіль';
-      nNick.textContent = profile.nickname || 'Твоя нотатка';
+      nNick.textContent = profile.nickname || 'Нотатка';
       hPh.textContent = (profile.nickname || 'П')[0].toUpperCase();
 
       if (profile.avatar) {
-        hAv.src = profile.avatar;
-        hAv.classList.remove('hidden');
-        hPh.classList.add('hidden');
-        nAv.src = profile.avatar;
-        nAv.classList.remove('hidden');
+        hAv.src = profile.avatar; hAv.classList.remove('hidden'); hPh.classList.add('hidden');
+        nAv.src = profile.avatar; nAv.classList.remove('hidden');
       } else {
-        hAv.classList.add('hidden');
-        hPh.classList.remove('hidden');
-        nAv.classList.add('hidden');
+        hAv.classList.add('hidden'); hPh.classList.remove('hidden'); nAv.classList.add('hidden');
       }
     }
 
     function setFilter(filter) {
       currentFilter = filter;
       document.querySelectorAll('.filter-btn').forEach(btn => {
-        if (btn.dataset.filter === filter) {
-          btn.className = 'filter-btn bg-rose-600 text-white px-3.5 py-1.5 rounded-lg text-sm font-medium transition';
-        } else {
-          btn.className = 'filter-btn bg-zinc-900 hover:bg-zinc-800 text-zinc-300 px-3.5 py-1.5 rounded-lg text-sm font-medium transition';
-        }
+        btn.className = btn.dataset.filter === filter
+          ? 'filter-btn bg-rose-600 text-white px-3.5 py-1.5 rounded-lg text-sm font-medium transition'
+          : 'filter-btn bg-zinc-900 hover:bg-zinc-800 text-zinc-300 px-3.5 py-1.5 rounded-lg text-sm font-medium transition';
       });
       renderCatalog();
     }
@@ -442,28 +518,20 @@
 
       const filtered = animeList.filter(a => {
         const matchFilter = currentFilter === 'all' || a.status === currentFilter;
-        const matchQuery = !query ||
-          (a.title || '').toLowerCase().includes(query) ||
-          (a.genre || '').toLowerCase().includes(query);
+        const matchQuery = !query || (a.title || '').toLowerCase().includes(query) || (a.genre || '').toLowerCase().includes(query);
         return matchFilter && matchQuery;
       });
 
       grid.innerHTML = '';
-
-      if (filtered.length === 0) {
-        empty.classList.remove('hidden');
-        return;
-      }
+      if (filtered.length === 0) return empty.classList.remove('hidden');
       empty.classList.add('hidden');
 
       filtered.forEach(anime => {
         const card = document.createElement('div');
         card.className = 'card-hover bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden cursor-pointer flex flex-col';
         card.onclick = () => openAnimeDetail(anime.id);
-
         const posterSrc = anime.poster || 'https://placehold.co/300x400/181820/a1a1aa?text=Neko+Anime';
         const epCount = (anime.episodes || []).length;
-
         card.innerHTML = `
           <div class="relative aspect-[3/4] bg-zinc-950 overflow-hidden">
             <img src="${posterSrc}" alt="${escapeHtml(anime.title)}" class="w-full h-full object-cover" />
@@ -471,9 +539,7 @@
               ${statusLabels[anime.status] || 'У планах'}
             </div>
             ${anime.rating ? `<div class="absolute top-2 right-2 bg-black/75 text-amber-400 text-[11px] font-bold px-1.5 py-0.5 rounded-md">★ ${anime.rating}</div>` : ''}
-            <div class="absolute bottom-2 right-2 bg-black/75 text-zinc-200 text-[10px] px-2 py-0.5 rounded-md">
-              ${epCount} сер.
-            </div>
+            <div class="absolute bottom-2 right-2 bg-black/75 text-zinc-200 text-[10px] px-2 py-0.5 rounded-md">${epCount} сер.</div>
           </div>
           <div class="p-3 flex-1 flex flex-col justify-between">
             <h3 class="font-bold text-sm leading-snug line-clamp-2 mb-1">${escapeHtml(anime.title)}</h3>
@@ -496,10 +562,8 @@
       const anime = animeList.find(a => a.id === id);
       if (!anime) return;
       currentAnimeId = id;
-
       document.getElementById('catalogView').classList.add('hidden');
       document.getElementById('detailView').classList.remove('hidden');
-
       document.getElementById('detailPoster').src = anime.poster || 'https://placehold.co/300x400/181820/a1a1aa?text=Neko+Anime';
       document.getElementById('detailTitle').textContent = anime.title;
       document.getElementById('detailYear').textContent = anime.year || 'Рік не вказано';
@@ -508,9 +572,9 @@
       document.getElementById('detailStatus').value = anime.status || 'planned';
       document.getElementById('detailRating').value = anime.rating || '';
       document.getElementById('detailNote').value = anime.note || '';
-
       selectedDub = null;
       stopPlayer();
+      applyAdminUI();
       renderEpisodes();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -525,145 +589,78 @@
     }
 
     function deleteAnime(id) {
-      if (!confirm('Точно видалити це аніме?')) return;
+      if (!isAdmin) return alert('Доступ лише для адміністратора.');
+      if (!confirm('Видалити це аніме?')) return;
       animeList = animeList.filter(a => a.id !== id);
       saveStorage();
       showCatalog();
     }
 
     function clearAllAnime() {
-      if (animeList.length === 0) return;
-      if (!confirm('Видалити ВСІ аніме з каталогу? Цю дію неможливо скасувати.')) return;
+      if (!isAdmin) return alert('Доступ лише для адміністратора.');
+      if (!animeList.length || !confirm('Видалити ВСІ аніме?')) return;
       animeList = [];
       saveStorage();
       renderCatalog();
     }
 
-    // ПАРСЕР ПОСИЛАНЬ (YouTube, Google Диск, iframe, mp4, m3u8)
     function parseVideoSource(raw) {
       const input = (raw || '').trim();
       if (!input) return null;
-
-      // Якщо вставили цілий <iframe src="...">
       if (input.includes('<iframe')) {
         const m = input.match(/src=["']([^"']+)["']/i);
-        if (m && m[1]) {
-          let src = m[1];
-          if (src.startsWith('//')) src = 'https:' + src;
-          return { type: 'iframe', src };
-        }
+        if (m && m[1]) return { type: 'iframe', src: m[1].startsWith('//') ? 'https:' + m[1] : m[1] };
       }
-
-      // YouTube (watch, youtu.be, shorts, embed)
-      const ytMatch = input.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-      if (ytMatch && ytMatch[1]) {
-        return {
-          type: 'iframe',
-          src: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0`
-        };
-      }
-
-      // Google Drive
-      const gdMatch = input.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
-      if (gdMatch && gdMatch[1]) {
-        return {
-          type: 'iframe',
-          src: `https://drive.google.com/file/d/${gdMatch[1]}/preview`
-        };
-      }
-
-      // HLS (.m3u8)
-      if (/\.m3u8(\?|$)/i.test(input)) {
-        return { type: 'hls', src: input };
-      }
-
-      // Пряме відео (.mp4, .webm, .ogg)
-      if (/\.(mp4|webm|ogg)(\?|$)/i.test(input)) {
-        return { type: 'video', src: input };
-      }
-
-      // Інше посилання — пробуємо через iframe
-      let url = input.startsWith('//') ? 'https:' + input : input;
-      return { type: 'iframe', src: url };
+      const yt = input.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (yt) return { type: 'iframe', src: `https://www.youtube.com/embed/${yt[1]}?autoplay=1&rel=0` };
+      const gd = input.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (gd) return { type: 'iframe', src: `https://drive.google.com/file/d/${gd[1]}/preview` };
+      if (/\.m3u8(\?|$)/i.test(input)) return { type: 'hls', src: input };
+      if (/\.(mp4|webm|ogg)(\?|$)/i.test(input)) return { type: 'video', src: input };
+      return { type: 'iframe', src: input.startsWith('//') ? 'https:' + input : input };
     }
 
     function stopPlayer() {
       const video = document.getElementById('htmlVideo');
       const iframe = document.getElementById('iframePlayer');
-      const empty = document.getElementById('playerEmpty');
-
-      if (hlsInstance) {
-        hlsInstance.destroy();
-        hlsInstance = null;
-      }
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-      video.classList.add('hidden');
-
-      iframe.src = '';
-      iframe.classList.add('hidden');
-
-      empty.classList.remove('hidden');
-      document.getElementById('playerCurrentLabel').textContent = 'Обери або додай серію нижче';
+      if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+      video.pause(); video.removeAttribute('src'); video.load(); video.classList.add('hidden');
+      iframe.src = ''; iframe.classList.add('hidden');
+      document.getElementById('playerEmpty').classList.remove('hidden');
+      document.getElementById('playerCurrentLabel').textContent = 'Обери серію';
     }
 
     function playEpisode(ep) {
       stopPlayer();
       const parsed = parseVideoSource(ep.url);
       if (!parsed) return;
-
       const video = document.getElementById('htmlVideo');
       const iframe = document.getElementById('iframePlayer');
-      const empty = document.getElementById('playerEmpty');
-
-      empty.classList.add('hidden');
-      document.getElementById('playerCurrentLabel').textContent = `${ep.dub || 'Стандарт'} — ${ep.title}`;
-
+      document.getElementById('playerEmpty').classList.add('hidden');
+      document.getElementById('playerCurrentLabel').textContent = `${ep.dub || 'Основна'} — ${ep.title}`;
       if (parsed.type === 'iframe') {
-        iframe.src = parsed.src;
-        iframe.classList.remove('hidden');
-      } else if (parsed.type === 'hls') {
+        iframe.src = parsed.src; iframe.classList.remove('hidden');
+      } else if (parsed.type === 'hls' && window.Hls && Hls.isSupported()) {
         video.classList.remove('hidden');
-        if (window.Hls && Hls.isSupported()) {
-          hlsInstance = new Hls();
-          hlsInstance.loadSource(parsed.src);
-          hlsInstance.attachMedia(video);
-          hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
-        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-          video.src = parsed.src;
-          video.play().catch(() => {});
-        }
+        hlsInstance = new Hls(); hlsInstance.loadSource(parsed.src); hlsInstance.attachMedia(video);
+        hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
       } else {
-        video.classList.remove('hidden');
-        video.src = parsed.src;
-        video.play().catch(() => {});
+        video.src = parsed.src; video.classList.remove('hidden'); video.play().catch(() => {});
       }
     }
 
     function addEpisode() {
+      if (!isAdmin) return alert('Доступ лише для адміністратора.');
       const anime = animeList.find(a => a.id === currentAnimeId);
       if (!anime) return;
-
       const title = document.getElementById('epTitleInput').value.trim();
       const dub = document.getElementById('epDubInput').value.trim() || 'YouTube / Основна';
       const url = document.getElementById('epUrlInput').value.trim();
-
-      if (!url) {
-        alert('Встав посилання на YouTube, відеофайл або iframe!');
-        return;
-      }
-
-      if (!anime.episodes) anime.episodes = [];
-      const newEp = {
-        id: 'ep_' + Date.now(),
-        title: title || `Серія ${anime.episodes.length + 1}`,
-        dub,
-        url
-      };
+      if (!url) return alert('Встав посилання або iframe.');
+      anime.episodes = anime.episodes || [];
+      const newEp = { id: 'ep_' + Date.now(), title: title || `Серія ${anime.episodes.length + 1}`, dub, url };
       anime.episodes.push(newEp);
       saveStorage();
-
       document.getElementById('epTitleInput').value = '';
       document.getElementById('epUrlInput').value = '';
       selectedDub = dub;
@@ -673,6 +670,7 @@
 
     function deleteEpisode(epId, event) {
       event.stopPropagation();
+      if (!isAdmin) return alert('Доступ лише для адміністратора.');
       const anime = animeList.find(a => a.id === currentAnimeId);
       if (!anime) return;
       anime.episodes = (anime.episodes || []).filter(e => e.id !== epId);
@@ -684,61 +682,39 @@
       const anime = animeList.find(a => a.id === currentAnimeId);
       const dubTabs = document.getElementById('dubTabs');
       const listEl = document.getElementById('episodeList');
-      dubTabs.innerHTML = '';
-      listEl.innerHTML = '';
-
+      dubTabs.innerHTML = ''; listEl.innerHTML = '';
       const eps = (anime && anime.episodes) || [];
-      if (eps.length === 0) {
-        listEl.innerHTML = '<p class="col-span-full text-xs text-zinc-500">Ще немає доданих серій.</p>';
-        return;
-      }
-
+      if (!eps.length) return (listEl.innerHTML = '<p class="col-span-full text-xs text-zinc-500">Серій поки немає.</p>');
       const dubs = [...new Set(eps.map(e => e.dub || 'Основна'))];
       if (!selectedDub || !dubs.includes(selectedDub)) selectedDub = dubs[0];
-
       dubs.forEach(dub => {
-        const btn = document.createElement('button');
-        btn.textContent = dub;
-        btn.className = dub === selectedDub
-          ? 'bg-rose-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition'
-          : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs px-3 py-1.5 rounded-lg transition';
-        btn.onclick = () => {
-          selectedDub = dub;
-          renderEpisodes();
-        };
-        dubTabs.appendChild(btn);
+        const b = document.createElement('button');
+        b.textContent = dub;
+        b.className = dub === selectedDub ? 'bg-rose-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg' : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs px-3 py-1.5 rounded-lg';
+        b.onclick = () => { selectedDub = dub; renderEpisodes(); };
+        dubTabs.appendChild(b);
       });
-
       eps.filter(e => (e.dub || 'Основна') === selectedDub).forEach(ep => {
         const item = document.createElement('div');
         item.className = 'group relative bg-zinc-950 hover:bg-rose-600/20 border border-zinc-800 hover:border-rose-500/60 rounded-lg px-3 py-2 text-center cursor-pointer transition';
         item.onclick = () => playEpisode(ep);
-        item.innerHTML = `
-          <span class="text-xs font-medium block truncate">${escapeHtml(ep.title)}</span>
-          <button onclick="deleteEpisode('${ep.id}', event)" title="Видалити"
-            class="absolute -top-1.5 -right-1.5 hidden group-hover:flex w-5 h-5 items-center justify-center bg-rose-600 text-white text-[10px] rounded-full">×</button>
-        `;
+        item.innerHTML = `<span class="text-xs font-medium block truncate">${escapeHtml(ep.title)}</span>` + (isAdmin ? `<button onclick="deleteEpisode('${ep.id}', event)" class="absolute -top-1.5 -right-1.5 hidden group-hover:flex w-5 h-5 items-center justify-center bg-rose-600 text-white text-[10px] rounded-full">×</button>` : '');
         listEl.appendChild(item);
       });
     }
 
-    // МОДАЛКА АНІМЕ
     function openAddModal() {
+      if (!isAdmin) return alert('Доступ лише для адміністратора.');
       editingAnimeId = null;
       document.getElementById('animeModalTitle').textContent = 'Додати нове аніме';
-      document.getElementById('formTitle').value = '';
-      document.getElementById('formYear').value = '';
-      document.getElementById('formGenre').value = '';
-      document.getElementById('formPosterUrl').value = '';
-      document.getElementById('formPosterData').value = '';
-      document.getElementById('formPosterFile').value = '';
+      ['formTitle', 'formYear', 'formGenre', 'formPosterUrl', 'formPosterData', 'formDesc'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('posterPreview').classList.add('hidden');
-      document.getElementById('formDesc').value = '';
       document.getElementById('formStatus').value = 'watching';
       document.getElementById('animeModal').classList.remove('hidden');
     }
 
     function openEditModal(id) {
+      if (!isAdmin) return alert('Доступ лише для адміністратора.');
       const anime = animeList.find(a => a.id === id);
       if (!anime) return;
       editingAnimeId = id;
@@ -746,161 +722,91 @@
       document.getElementById('formTitle').value = anime.title || '';
       document.getElementById('formYear').value = anime.year || '';
       document.getElementById('formGenre').value = anime.genre || '';
-      document.getElementById('formPosterUrl').value = (anime.poster && !anime.poster.startsWith('data:')) ? anime.poster : '';
-      document.getElementById('formPosterData').value = (anime.poster && anime.poster.startsWith('data:')) ? anime.poster : '';
+      document.getElementById('formPosterUrl').value = anime.poster && !anime.poster.startsWith('data:') ? anime.poster : '';
+      document.getElementById('formPosterData').value = anime.poster && anime.poster.startsWith('data:') ? anime.poster : '';
       document.getElementById('formDesc').value = anime.desc || '';
       document.getElementById('formStatus').value = anime.status || 'watching';
-
       const prev = document.getElementById('posterPreview');
-      if (anime.poster) {
-        prev.src = anime.poster;
-        prev.classList.remove('hidden');
-      } else {
-        prev.classList.add('hidden');
-      }
+      if (anime.poster) { prev.src = anime.poster; prev.classList.remove('hidden'); } else prev.classList.add('hidden');
       document.getElementById('animeModal').classList.remove('hidden');
     }
 
-    function closeAddModal() {
-      document.getElementById('animeModal').classList.add('hidden');
-    }
+    function closeAddModal() { document.getElementById('animeModal').classList.add('hidden'); }
 
     function saveAnime() {
+      if (!isAdmin) return alert('Доступ лише для адміністратора.');
       const title = document.getElementById('formTitle').value.trim();
-      if (!title) {
-        alert('Введи назву аніме!');
-        return;
-      }
-
-      const posterData = document.getElementById('formPosterData').value;
-      const posterUrl = document.getElementById('formPosterUrl').value.trim();
-      const poster = posterData || posterUrl || '';
-
+      if (!title) return alert('Введи назву.');
+      const poster = document.getElementById('formPosterData').value || document.getElementById('formPosterUrl').value.trim() || '';
       if (editingAnimeId) {
-        const anime = animeList.find(a => a.id === editingAnimeId);
-        if (anime) {
-          anime.title = title;
-          anime.year = document.getElementById('formYear').value.trim();
-          anime.genre = document.getElementById('formGenre').value.trim();
-          anime.poster = poster;
-          anime.desc = document.getElementById('formDesc').value.trim();
-          anime.status = document.getElementById('formStatus').value;
-        }
-        saveStorage();
-        closeAddModal();
-        openAnimeDetail(editingAnimeId);
+        const a = animeList.find(x => x.id === editingAnimeId);
+        if (a) Object.assign(a, { title, year: document.getElementById('formYear').value.trim(), genre: document.getElementById('formGenre').value.trim(), poster, desc: document.getElementById('formDesc').value.trim(), status: document.getElementById('formStatus').value });
+        saveStorage(); closeAddModal(); openAnimeDetail(editingAnimeId);
       } else {
-        const newAnime = {
-          id: 'anime_' + Date.now(),
-          title,
-          year: document.getElementById('formYear').value.trim(),
-          genre: document.getElementById('formGenre').value.trim(),
-          poster,
-          desc: document.getElementById('formDesc').value.trim(),
-          status: document.getElementById('formStatus').value,
-          rating: '',
-          note: '',
-          episodes: []
-        };
-        animeList.unshift(newAnime);
-        saveStorage();
-        closeAddModal();
-        renderCatalog();
+        animeList.unshift({ id: 'anime_' + Date.now(), title, year: document.getElementById('formYear').value.trim(), genre: document.getElementById('formGenre').value.trim(), poster, desc: document.getElementById('formDesc').value.trim(), status: document.getElementById('formStatus').value, rating: '', note: '', episodes: [] });
+        saveStorage(); closeAddModal(); renderCatalog();
       }
     }
 
-    // МОДАЛКА ПРОФІЛЮ
     function openProfileModal() {
       document.getElementById('profileNicknameInput').value = profile.nickname || '';
-      document.getElementById('profileAvatarUrl').value = (profile.avatar && !profile.avatar.startsWith('data:')) ? profile.avatar : '';
-      document.getElementById('profileAvatarData').value = (profile.avatar && profile.avatar.startsWith('data:')) ? profile.avatar : '';
-
-      const prev = document.getElementById('profilePreview');
-      const ph = document.getElementById('profilePreviewPlaceholder');
-      if (profile.avatar) {
-        prev.src = profile.avatar;
-        prev.classList.remove('hidden');
-        ph.classList.add('hidden');
-      } else {
-        prev.classList.add('hidden');
-        ph.classList.remove('hidden');
-      }
+      document.getElementById('profileAvatarUrl').value = profile.avatar && !profile.avatar.startsWith('data:') ? profile.avatar : '';
+      document.getElementById('profileAvatarData').value = profile.avatar && profile.avatar.startsWith('data:') ? profile.avatar : '';
+      const prev = document.getElementById('profilePreview'), ph = document.getElementById('profilePreviewPlaceholder');
+      if (profile.avatar) { prev.src = profile.avatar; prev.classList.remove('hidden'); ph.classList.add('hidden'); } else { prev.classList.add('hidden'); ph.classList.remove('hidden'); }
       document.getElementById('profileModal').classList.remove('hidden');
     }
 
-    function closeProfileModal() {
-      document.getElementById('profileModal').classList.add('hidden');
-    }
+    function closeProfileModal() { document.getElementById('profileModal').classList.add('hidden'); }
 
     function saveProfile() {
-      const nick = document.getElementById('profileNicknameInput').value.trim() || 'Ivan4ik100';
-      const url = document.getElementById('profileAvatarUrl').value.trim();
-      const data = document.getElementById('profileAvatarData').value;
-      profile = { nickname: nick, avatar: data || url || '' };
+      profile = { nickname: document.getElementById('profileNicknameInput').value.trim() || 'Ivan4ik100', avatar: document.getElementById('profileAvatarData').value || document.getElementById('profileAvatarUrl').value.trim() || '' };
       localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-      applyProfile();
-      closeProfileModal();
+      applyProfile(); closeProfileModal();
     }
 
-    // Завантаження фото з ПК / iPhone
     function handleImageFile(event, previewId, hiddenInputId) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = e => {
-        const dataUrl = e.target.result;
-        document.getElementById(hiddenInputId).value = dataUrl;
+        document.getElementById(hiddenInputId).value = e.target.result;
         const prev = document.getElementById(previewId);
-        prev.src = dataUrl;
-        prev.classList.remove('hidden');
-        if (previewId === 'profilePreview') {
-          document.getElementById('profilePreviewPlaceholder').classList.add('hidden');
-        }
+        prev.src = e.target.result; prev.classList.remove('hidden');
+        if (previewId === 'profilePreview') document.getElementById('profilePreviewPlaceholder').classList.add('hidden');
       };
       reader.readAsDataURL(file);
     }
 
-    // Експорт / Імпорт бази
     function exportData() {
+      if (!isAdmin) return alert('Доступ лише для адміністратора.');
       const blob = new Blob([JSON.stringify({ animeList, profile }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'neko-anime-backup.json';
-      a.click();
+      const a = document.createElement('a'); a.href = url; a.download = 'neko-anime-backup.json'; a.click();
       URL.revokeObjectURL(url);
     }
 
     function importData(event) {
+      if (!isAdmin) return alert('Доступ лише для адміністратора.');
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = e => {
         try {
-          const parsed = JSON.parse(e.target.result);
-          if (Array.isArray(parsed.animeList)) animeList = parsed.animeList;
-          if (parsed.profile) profile = parsed.profile;
-          saveStorage();
-          localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-          applyProfile();
-          renderCatalog();
-          alert('Базу успішно імпортовано!');
-        } catch {
-          alert('Помилка: некоректний JSON-файл.');
-        }
+          const p = JSON.parse(e.target.result);
+          if (Array.isArray(p.animeList)) animeList = p.animeList;
+          if (p.profile) { profile = p.profile; localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }
+          saveStorage(); applyProfile(); renderCatalog(); alert('Імпортовано.');
+        } catch { alert('Некоректний JSON.'); }
       };
       reader.readAsText(file);
     }
 
     function escapeHtml(str) {
-      return (str || '').replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
+      return (str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    // Старт
-    applyProfile();
-    renderCatalog();
+    ensureDefaultPin().then(() => { applyProfile(); applyAdminUI(); renderCatalog(); });
   </script>
 </body>
 </html>
